@@ -100,6 +100,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 @keyframes bump { 50% { transform: scale(1.45); } }
 .menu-btn { display: none; }
 
+.quick-nav { display: none; gap: 8px; overflow-x: auto; padding: 0 16px 10px; scrollbar-width: none; }
+.quick-nav::-webkit-scrollbar { display: none; }
+.quick-nav a { flex: none; text-decoration: none; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ventura-purple); background: #fff; border: 1.5px solid var(--line); }
+.quick-nav a:first-child { background: var(--ventura-purple); color: #fff; border-color: var(--ventura-purple); }
+.main-nav a[href="#about"] { color: var(--ventura-purple); font-weight: 800; }
+@media (max-width: 1080px) { .quick-nav { display: flex; } }
+
 /* ============ VENTURA LOGO ANIMATION (از کد شما) ============ */
 .ventura-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; animation: venturaFloat 4s ease-in-out infinite; }
 .ventura-logo img { width: 56px; height: 56px; border-radius: 16px; object-fit: cover; opacity: 0; animation: venturaIntro 1.2s cubic-bezier(.2, .8, .2, 1) forwards; transition: transform .4s ease, filter .4s ease; box-shadow: 0 6px 16px rgba(98, 49, 114, .15); }
