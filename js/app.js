@@ -160,29 +160,101 @@
     d.animate([{ transform: 'translate(0,0) scale(1)' }, { transform: 'translate(' + (b.left - a.left) / 2 + 'px,' + ((b.top - a.top) / 2 - 80) + 'px) scale(1.3)' }, { transform: 'translate(' + (b.left + b.width / 2 - a.left - a.width / 2) + 'px,' + (b.top + b.height / 2 - a.top - a.height / 2) + 'px) scale(.4)' }], { duration: 700, easing: 'cubic-bezier(.2,.7,.2,1)' }).onfinish = () => d.remove();
   };
   const addToCart = (id, el) => { const p = byId(id); if (!p || p.stock === 'out') return; cart[id] = (cart[id] || 0) + 1; saveCart(); flyTo(el); setTimeout(updateCount, 600); toast('«' + p.name + '» به لیست سفارش اضافه شد'); renderDrawer(); };
+  const DELIVERY = [['isf', 'ارسال رایگان در اصفهان'], ['tipax', 'تیپاکس پس‌کرایه (سایر شهرها)'], ['pickup', 'خرید حضوری در اصفهان']];
+  let ofv = {};
+  try { ofv = JSON.parse(localStorage.getItem('ventura_buyer')) || {}; } catch (e) { }
+  let orderDone = null;
   const renderDrawer = () => {
     const keys = Object.keys(cart).filter(byId);
+    if (orderDone) {
+      $('#drawerItems').innerHTML = '<div class="order-done"><span class="od-ic">' + V.icon('check') + '</span><h3>سفارش شما ثبت شد 💜💚</h3><p>' + V.esc(orderDone.name) + ' عزیز، سفارش شما به مبلغ تقریبی <b>' + V.price(orderDone.total) + '</b> ثبت شد. به‌زودی برای تأیید موجودی، قیمت نهایی، پرداخت و ارسال با شماره <b>' + V.esc(V.faDigits(orderDone.phone)) + '</b> تماس می‌گیریم.</p><pre class="od-items">' + V.esc(orderDone.itemsFa) + '</pre></div>';
+      $('#drawerFoot').innerHTML = '<a class="ghost-button" href="tel:' + PHONE + '">' + V.icon('phone') + 'پیگیری سفارش: ' + V.phoneFa(PHONE) + '</a><button type="button" class="link-btn" id="orderAgain">بستن</button>';
+      return;
+    }
     if (!keys.length) {
       $('#drawerItems').innerHTML = '<div class="d-empty">' + V.icon('cart') + 'لیست سفارش خالی است.<br>محصولات را با دکمه + اضافه کنید.</div>';
       $('#drawerFoot').innerHTML = '<a class="ventura-button" href="#products" data-dclose>مشاهده محصولات</a>';
       return;
     }
     let total = 0;
-    $('#drawerItems').innerHTML = keys.map(k => {
+    const items = keys.map(k => {
       const p = byId(k), fp = V.finalPrice(p, DATA); total += fp * cart[k];
       return '<div class="d-item"><img src="' + V.esc(p.image) + '" alt=""><div><b>' + V.esc(p.name) + '</b><small>' + V.price(fp) + '</small></div>' +
         '<div class="qty"><button type="button" data-inc="' + V.esc(k) + '" aria-label="بیشتر">' + V.icon('plus') + '</button><span>' + V.num(cart[k]) + '</span><button type="button" data-dec="' + V.esc(k) + '" aria-label="کمتر">' + V.icon(cart[k] > 1 ? 'minus' : 'trash') + '</button></div></div>';
     }).join('');
+    const v = k => V.esc(ofv[k] || '');
+    const form = '<form class="order-form" id="orderForm" novalidate><h3>' + V.icon('check') + ' مشخصات برای ثبت سفارش</h3>' +
+      '<label><span>نام و نام خانوادگی <b class="req">*</b></span><input name="name" autocomplete="name" maxlength="80" value="' + v('name') + '"></label>' +
+      '<label><span>شماره تماس <b class="req">*</b></span><input name="phone" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr" placeholder="۰۹۱۲…" value="' + v('phone') + '"></label>' +
+      '<label><span>روش تحویل <b class="req">*</b></span><select name="delivery">' + DELIVERY.map(d => '<option value="' + d[0] + '"' + (ofv.delivery === d[0] ? ' selected' : '') + '>' + d[1] + '</option>').join('') + '</select></label>' +
+      '<label class="o-city"><span>شهر <b class="req">*</b></span><input name="city" autocomplete="address-level2" maxlength="60" value="' + v('city') + '"></label>' +
+      '<label class="o-addr"><span>آدرس <b class="req">*</b></span><textarea name="address" rows="2" autocomplete="street-address" maxlength="300">' + v('address') + '</textarea></label>' +
+      '<label><span>توضیحات <small>(اختیاری)</small></span><input name="note" maxlength="300" value="' + v('note') + '" placeholder="مثلاً ساعت مناسب تماس"></label>' +
+      '<label class="hp" aria-hidden="true">website<input name="website" tabindex="-1" autocomplete="off"></label>' +
+      '<div class="pf-msg" id="orderMsg" role="status" aria-live="polite"></div></form>';
+    $('#drawerItems').innerHTML = items + form;
     $('#drawerFoot').innerHTML = '<div class="d-total"><span>جمع تقریبی</span><span>' + V.price(total) + '</span></div>' +
-      '<a class="ventura-button" href="tel:' + PHONE + '">' + V.icon('phone') + 'تماس و ثبت سفارش: ' + V.phoneFa(PHONE) + '</a>' +
-      '<a class="ghost-button" href="' + smsLink(orderText()) + '">' + V.icon('sms') + 'ارسال لیست با پیامک</a>' +
-      '<p class="pm-note">پرداخت در سایت انجام نمی‌شود؛ قیمت نهایی، پرداخت و ارسال تلفنی هماهنگ می‌شود. ارسال اصفهان رایگان، سایر شهرها تیپاکس پس‌کرایه.</p>' +
+      '<button class="ventura-button" type="submit" form="orderForm" id="orderBtn">' + V.icon('check') + 'ثبت سفارش</button>' +
+      '<p class="pm-note">پرداخت در سایت انجام نمی‌شود؛ پس از ثبت، برای تأیید و هماهنگی پرداخت و ارسال با شما تماس می‌گیریم. یا مستقیم تماس بگیرید: <a href="tel:' + PHONE + '">' + V.phoneFa(PHONE) + '</a></p>' +
       '<button type="button" class="link-btn" id="clearCart">خالی کردن لیست</button>';
+    syncDelivery();
   };
+  const syncDelivery = () => {
+    const f = $('#orderForm'); if (!f) return;
+    const d = f.delivery.value;
+    if (d === 'isf' || d === 'pickup') { if (!f.city.value) f.city.value = 'اصفهان'; }
+    $('.o-addr', f).hidden = d === 'pickup';
+  };
+  $('#drawer').addEventListener('input', e => {
+    const f = e.target.form; if (!f || f.id !== 'orderForm' || e.target.name === 'website') return;
+    ofv[e.target.name] = e.target.value;
+    try { localStorage.setItem('ventura_buyer', JSON.stringify({ name: ofv.name, phone: ofv.phone, city: ofv.city, address: ofv.address, delivery: ofv.delivery })); } catch (x) { }
+    if (e.target.name === 'delivery') syncDelivery();
+  });
+  $('#drawer').addEventListener('change', e => { if (e.target.name === 'delivery') { ofv.delivery = e.target.value; syncDelivery(); } });
+  $('#drawer').addEventListener('submit', async e => {
+    if (e.target.id !== 'orderForm') return;
+    e.preventDefault();
+    const f = e.target, msg = $('#orderMsg');
+    const show = (cls, html) => { msg.className = 'pf-msg ' + cls; msg.innerHTML = html; msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+    const val = {}; ['name', 'phone', 'city', 'address', 'note', 'delivery'].forEach(k => { val[k] = (f.elements[k].value || '').trim(); });
+    const needAddr = val.delivery !== 'pickup';
+    const bad = [];
+    if (!val.name) bad.push(f.name);
+    const ph = V.enDigits(val.phone).replace(/[^\d+]/g, '');
+    if (ph.replace(/\D/g, '').length < 8) bad.push(f.phone);
+    if (!val.city) bad.push(f.city);
+    if (needAddr && !val.address) bad.push(f.address);
+    $$('input,textarea', f).forEach(i => i.classList.remove('bad')); bad.forEach(i => i.classList.add('bad'));
+    if (bad.length) { show('err', 'لطفاً فیلدهای ستاره‌دار را کامل و درست پر کنید.'); bad[0].focus(); return; }
+    if (f.elements.website.value) return;
+    val.phone = ph;
+    const keys = Object.keys(cart).filter(byId);
+    let total = 0;
+    const lines = keys.map(k => { const p = byId(k), fp = V.finalPrice(p, DATA); total += fp * cart[k]; return p.name + ' — ' + cart[k] + ' عدد — هر عدد ' + Math.round(fp).toLocaleString('en') + ' تومان — کد ' + (p.code || p.id); });
+    const deliveryFa = (DELIVERY.find(d => d[0] === val.delivery) || DELIVERY[0])[1];
+    const itemsText = lines.join('\n');
+    const smsText = 'سفارش از سایت ' + (S.siteName || 'ونتورا') + ':\n' + itemsText + '\nجمع: ' + Math.round(total).toLocaleString('en') + ' تومان\nنام: ' + val.name + '\nتماس: ' + val.phone + '\nتحویل: ' + deliveryFa + '\nشهر: ' + val.city + (needAddr && val.address ? '\nآدرس: ' + val.address : '') + (val.note ? '\nتوضیحات: ' + val.note : '');
+    const fallback = why => show('warn', V.esc(why) + '<br>لطفاً سفارش را با پیامک بفرستید یا تماس بگیرید:<br><a class="ventura-button" href="' + smsLink(smsText) + '">' + V.icon('sms') + 'ارسال سفارش با پیامک</a><a class="ghost-button" href="tel:' + PHONE + '">' + V.icon('phone') + V.phoneFa(PHONE) + '</a>');
+    const EP = (S.partnerEndpoint || '').trim();
+    if (!EP) { fallback('ثبت آنلاین سفارش هنوز فعال نشده است.'); return; }
+    const btn = $('#orderBtn'); btn.disabled = true; btn.innerHTML = 'در حال ثبت سفارش…';
+    let ok = false;
+    try {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 15000);
+      await fetch(EP, { method: 'POST', mode: 'no-cors', signal: ctrl.signal, body: new URLSearchParams({ type: 'order', name: val.name, phone: val.phone, city: val.city, delivery: deliveryFa, address: needAddr ? val.address : '', items: itemsText, total: String(Math.round(total)), note: val.note, page: location.href }) });
+      clearTimeout(t); ok = true;
+    } catch (x) { ok = false; }
+    btn.disabled = false; btn.innerHTML = V.icon('check') + 'ثبت سفارش';
+    if (!ok) { fallback('ارتباط با سرور ثبت سفارش برقرار نشد (ممکن است اینترنت یا فیلترینگ باعث آن باشد).'); return; }
+    orderDone = { name: val.name, phone: val.phone, total, itemsFa: lines.map(l => V.faDigits(l)).join('\n') };
+    cart = {}; saveCart(); updateCount(); ofv.note = ''; renderDrawer();
+  });
   const openDrawer = () => { renderDrawer(); $('#drawer').hidden = false; document.body.style.overflow = 'hidden'; };
   const closeDrawer = () => { $('#drawer').hidden = true; document.body.style.overflow = ''; };
   $('#cartBtn').addEventListener('click', openDrawer);
   $('#drawer').addEventListener('click', e => {
+    if (e.target.closest('#orderAgain')) { orderDone = null; closeDrawer(); return; }
     const t = e.target.closest('[data-inc],[data-dec],[data-dclose],#clearCart'); if (!t) return;
     if (t.dataset.inc) { cart[t.dataset.inc]++; }
     else if (t.dataset.dec) { cart[t.dataset.dec]--; if (cart[t.dataset.dec] <= 0) delete cart[t.dataset.dec]; }
@@ -207,9 +279,9 @@
       '<h2 id="pmTitle">' + V.esc(p.name) + '</h2>' + (p.short ? '<p class="pm-note" style="font-size:15px">' + V.esc(p.short) + '</p>' : '') +
       (p.specs && p.specs.length ? '<ul class="pm-specs">' + p.specs.map(s => '<li>' + V.icon('check') + V.esc(s) + '</li>').join('') + '</ul>' : '') +
       '<div class="pm-price">' + (d ? '<del>' + V.price(p.price) + '</del>' : '') + '<strong>' + V.num(fp) + '</strong> تومان' + (d ? '<span class="save">' + V.price(p.price - fp) + ' سود شما' + V.esc(end) + '</span>' : '') + '</div>' +
-      '<div class="pm-actions"><a class="ventura-button" href="tel:' + PHONE + '">' + V.icon('phone') + 'تماس برای سفارش: ' + V.phoneFa(PHONE) + '</a>' +
-      '<button type="button" class="ghost-button" data-add="' + V.esc(p.id) + '"' + (p.stock === 'out' ? ' disabled' : '') + '>' + V.icon('cart') + 'افزودن به لیست</button>' +
-      '<a class="ghost-button" href="' + smsLink('سلام، درباره «' + p.name + '» (کد ' + (p.code || p.id) + ') سؤال دارم.') + '">' + V.icon('sms') + 'پیامک</a></div>' +
+      '<div class="pm-actions"><button type="button" class="ventura-button" data-order="' + V.esc(p.id) + '"' + (p.stock === 'out' ? ' disabled' : '') + '>' + V.icon('check') + 'ثبت سفارش آنلاین</button>' +
+      '<a class="ghost-button" href="tel:' + PHONE + '">' + V.icon('phone') + 'تماس: ' + V.phoneFa(PHONE) + '</a>' +
+      '<button type="button" class="ghost-button" data-add="' + V.esc(p.id) + '"' + (p.stock === 'out' ? ' disabled' : '') + '>' + V.icon('cart') + 'افزودن به لیست</button></div>' +
       '<p class="pm-note">پرداخت آنلاین نداریم؛ پس از تماس هماهنگ می‌شود. ارسال رایگان اصفهان • تیپاکس پس‌کرایه سراسر ایران • خرید حضوری</p></div>';
     modal.hidden = false; document.body.style.overflow = 'hidden';
     $('.modal-x', modal).focus();
@@ -223,6 +295,8 @@
 
   /* Clicks: add buttons anywhere, card links */
   document.addEventListener('click', e => {
+    const ord = e.target.closest('[data-order]');
+    if (ord) { e.preventDefault(); const id = ord.dataset.order; if (!cart[id]) { cart[id] = 1; saveCart(); updateCount(); } closeModal(); orderDone = null; openDrawer(); setTimeout(() => { const f = $('#orderForm'); if (f) (f.name.value ? f.phone.value ? f.city : f.phone : f.name).focus(); }, 350); return; }
     const add = e.target.closest('[data-add]');
     if (add) { e.preventDefault(); addToCart(add.dataset.add, add); return; }
     const link = e.target.closest('.card-link');
