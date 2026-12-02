@@ -288,7 +288,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="js/core.js?v=20261202d"></script>
-<script src="data/site.js"></script>
+<script>document.write('<script src="data/site.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
 {
   const V = window.V;
@@ -301,7 +301,12 @@
   let D;
   try { D = JSON.parse(store.get('ventura_draft')); } catch (x) { }
   if (!D || !D.products) D = clone(PUBLISHED);
-  D.settings = D.settings || {}; D.settings.theme = D.settings.theme || {}; D.settings.sections = D.settings.sections || {};
+  /* new settings added to the published site (e.g. form address) fill gaps in an older draft */
+  const PS = clone(PUBLISHED.settings || {});
+  D.settings = Object.assign({}, PS, D.settings || {});
+  D.settings.theme = Object.assign({}, PS.theme || {}, D.settings.theme || {});
+  D.settings.sections = Object.assign({}, PS.sections || {}, D.settings.sections || {});
+  Object.keys(PS).forEach(k => { if (typeof PS[k] === 'string' && PS[k] && !D.settings[k]) D.settings[k] = PS[k]; });
 
   $$('[data-icon]').forEach(el => { el.innerHTML = V.icon(el.dataset.icon); });
   let tt; const toast = (m, bad) => { const t = $('#toast'); t.innerHTML = V.icon(bad ? 'close' : 'check') + e(m); t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); };
@@ -309,8 +314,8 @@
   /* ---------- save / dirty ---------- */
   const isDirty = () => JSON.stringify(D) !== JSON.stringify(PUBLISHED) && store.get('ventura_published_sig') !== JSON.stringify(D).length + ':' + hash(JSON.stringify(D));
   function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
-  const save = () => {
-    if (!store.set('ventura_draft', JSON.stringify(D))) toast('حافظه مرورگر پر است؛ عکس‌ها را کوچک‌تر کنید یا منتشر کنید.', true);
+  const save = (noWrite) => {
+    if (noWrite !== true && !store.set('ventura_draft', JSON.stringify(D))) toast('حافظه مرورگر پر است؛ عکس‌ها را کوچک‌تر کنید یا منتشر کنید.', true);
     const d = isDirty(); const el = $('#dirty'); el.classList.toggle('on', d); el.textContent = d ? 'تغییرات منتشرنشده دارید' : 'همه‌چیز منتشر شده';
     V.applyTheme(D.settings.theme);
   };
@@ -623,7 +628,7 @@
     t = t || ($('.tab.active') || {}).dataset.tab;
     if (t === 'partners') { if (!reqLoaded && $('#pEndpoint').value && $('#pKey').value) loadReq(); else renderReq(); } else if (t === 'products') renderProducts(); else if (t === 'cats') renderCats(); else if (t === 'discounts') renderDiscounts(); else if (t === 'look') renderLook();
   }
-  save(); render('products');
+  save(true); render('products');
 }
 </script>
 </body>
