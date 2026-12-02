@@ -6,6 +6,7 @@ window.VENTURA_DATA = {
     "siteName": "بازرگانی ونتورا",
     "siteNameEn": "Ventura Trading Co.",
     "siteUrl": "https://a96109595-hash.github.io/ventura",
+    "partnerEndpoint": "https://script.google.com/macros/s/AKfycbxBHQHDCaVOy5-nAnCRMZSQGpNEgMRNduUv4y4Jc9a2Pw_-Cz5oq4woLZ3p5kxJWacfdg/exec",
     "phone": "09913557031",
     "address": "اصفهان — برای خرید حضوری و دریافت آدرس دقیق تماس بگیرید",
     "hours": "",
