@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+<radialGradient id="bg" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#E5F2DD"/><stop offset="1" stop-color="#C9A6D8" stop-opacity=".55"/></radialGradient>
+<linearGradient id="pu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A66AB8"/><stop offset="1" stop-color="#623172"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8E69A"/><stop offset="1" stop-color="#88CA72"/></linearGradient>
+<linearGradient id="wh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece4f0"/></linearGradient>
+<linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2457"/><stop offset="1" stop-color="#2c1434"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6c9"/><stop offset=".5" stop-color="#ffe27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+<radialGradient id="fire" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#ffd36b"/><stop offset=".6" stop-color="#ff8a3d"/><stop offset="1" stop-color="#e2553a"/></radialGradient>
+</defs>
+
+<path d="M330 70l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#A66AB8" opacity=".55"/>
+<path d="M70 300l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#88CA72" opacity=".7"/>
+<ellipse cx="200" cy="338" rx="120" ry="14" fill="#623172" opacity=".13"/>
+
+<path d="M140 120V60M260 120V60" stroke="url(#dk)" stroke-width="12" stroke-linecap="round"/>
+<rect x="92" y="116" width="216" height="196" rx="30" fill="url(#wh)" stroke="#C9A6D8" stroke-width="3"/>
+<rect x="92" y="268" width="216" height="44" rx="22" fill="url(#pu)"/>
+<g fill="#88CA72"><circle cx="150" cy="290" r="6"/><circle cx="175" cy="290" r="6"/><circle cx="200" cy="290" r="6"/><circle cx="225" cy="290" r="6"/><circle cx="250" cy="290" r="6"/></g>
+<circle cx="200" cy="190" r="44" fill="url(#gr)" opacity=".9"/>
+<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M176 186a34 34 0 0 1 48 0"/><path d="M186 198a18 18 0 0 1 28 0"/></g><circle cx="200" cy="210" r="5" fill="#fff"/>
+<rect x="110" y="136" width="40" height="8" rx="4" fill="#C9A6D8"/>
+</svg>

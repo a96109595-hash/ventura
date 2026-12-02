@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+<radialGradient id="bg" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#E5F2DD"/><stop offset="1" stop-color="#C9A6D8" stop-opacity=".55"/></radialGradient>
+<linearGradient id="pu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A66AB8"/><stop offset="1" stop-color="#623172"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8E69A"/><stop offset="1" stop-color="#88CA72"/></linearGradient>
+<linearGradient id="wh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece4f0"/></linearGradient>
+<linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2457"/><stop offset="1" stop-color="#2c1434"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6c9"/><stop offset=".5" stop-color="#ffe27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+<radialGradient id="fire" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#ffd36b"/><stop offset=".6" stop-color="#ff8a3d"/><stop offset="1" stop-color="#e2553a"/></radialGradient>
+</defs>
+
+<path d="M330 70l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#A66AB8" opacity=".55"/>
+<path d="M70 300l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#88CA72" opacity=".7"/>
+<ellipse cx="200" cy="338" rx="120" ry="14" fill="#623172" opacity=".13"/>
+
+<circle cx="200" cy="170" r="104" fill="url(#wh)" stroke="#C9A6D8" stroke-width="4"/>
+<circle cx="200" cy="170" r="92" fill="none" stroke="#C9A6D8" stroke-width="2" stroke-dasharray="4 8"/>
+<g fill="url(#gr)"><path transform="rotate(0 200 170)" d="M200 170c-10-40 10-74 40-70 14 20-6 52-40 70z"/><path transform="rotate(120 200 170)" d="M200 170c-10-40 10-74 40-70 14 20-6 52-40 70z"/><path transform="rotate(240 200 170)" d="M200 170c-10-40 10-74 40-70 14 20-6 52-40 70z"/></g>
+<circle cx="200" cy="170" r="16" fill="url(#pu)"/>
+<rect x="190" y="270" width="20" height="48" fill="url(#pu)"/><rect x="140" y="312" width="120" height="20" rx="10" fill="url(#pu)"/>
+</svg>

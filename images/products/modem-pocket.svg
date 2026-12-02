@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+<defs>
+<radialGradient id="bg" cx="50%" cy="42%" r="60%"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#E5F2DD"/><stop offset="1" stop-color="#C9A6D8" stop-opacity=".55"/></radialGradient>
+<linearGradient id="pu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A66AB8"/><stop offset="1" stop-color="#623172"/></linearGradient>
+<linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B8E69A"/><stop offset="1" stop-color="#88CA72"/></linearGradient>
+<linearGradient id="wh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece4f0"/></linearGradient>
+<linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2457"/><stop offset="1" stop-color="#2c1434"/></linearGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6c9"/><stop offset=".5" stop-color="#ffe27a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient>
+<radialGradient id="fire" cx="50%" cy="60%" r="60%"><stop offset="0" stop-color="#ffd36b"/><stop offset=".6" stop-color="#ff8a3d"/><stop offset="1" stop-color="#e2553a"/></radialGradient>
+</defs>
+
+<path d="M330 70l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="#A66AB8" opacity=".55"/>
+<path d="M70 300l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#88CA72" opacity=".7"/>
+<ellipse cx="200" cy="338" rx="120" ry="14" fill="#623172" opacity=".13"/>
+
+<g transform="rotate(-10 200 210)">
+<rect x="104" y="128" width="192" height="150" rx="36" fill="url(#wh)" stroke="#C9A6D8" stroke-width="3"/>
+<rect x="126" y="150" width="96" height="62" rx="12" fill="url(#dk)"/>
+<g fill="#B8E69A"><rect x="138" y="190" width="8" height="10" rx="2"/><rect x="150" y="182" width="8" height="18" rx="2"/><rect x="162" y="174" width="8" height="26" rx="2"/><rect x="174" y="166" width="8" height="34" rx="2"/></g>
+<text x="190" y="196" font-family="Arial" font-weight="700" font-size="20" fill="#fff">4G</text>
+<circle cx="258" cy="180" r="20" fill="url(#pu)"/><circle cx="258" cy="180" r="7" fill="#fff"/>
+<rect x="130" y="236" width="140" height="22" rx="11" fill="url(#gr)"/>
+</g>
+<g fill="none" stroke="#A66AB8" stroke-width="7" stroke-linecap="round" opacity=".75"><path d="M300 94a40 40 0 0 1 36 36"/><path d="M298 70a64 64 0 0 1 62 62"/></g>
+</svg>
