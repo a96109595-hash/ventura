@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>پنل مدیریت ونتورا</title>
 <link rel="icon" type="image/png" href="images/favicon.png">
-<link rel="stylesheet" href="css/style.css?v=20261202e">
+<link rel="stylesheet" href="css/style.css?v=20261202f">
 <style>
   body { background: #f6f1f8; }
   .bg-blobs { display: none; }
@@ -90,6 +90,10 @@
   .stat div { flex: 1 1 140px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; }
   .stat b { display: block; font-size: 24px; color: var(--ventura-purple); }
   .stat small { color: var(--muted); }
+  .o-items { margin: 6px 0 0; padding: 8px 10px; background: #fff; border: 1px dashed var(--lilac); border-radius: 12px; font-size: 13.5px; line-height: 1.9; white-space: pre-wrap; }
+  .o-total { font-weight: 900; color: var(--ventura-purple); font-size: 16px; white-space: nowrap; }
+  .r-card.o-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) 190px; }
+  @media (max-width: 900px) { .r-card.o-card { grid-template-columns: minmax(0, 1fr); } }
   .tab-count { font-style: normal; background: var(--ventura-green); color: var(--ink); border-radius: 99px; padding: 0 8px; font-size: 12px; }
   .r-card { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 190px; gap: 10px 16px; align-items: center; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--ice); }
   .r-card.st-new { border-color: var(--ventura-green); background: color-mix(in srgb, var(--pastel) 60%, #fff); box-shadow: inset -4px 0 0 var(--ventura-green); }
@@ -141,6 +145,7 @@
 <main class="wrap">
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="products" type="button"><span data-icon="box"></span> محصولات</button>
+    <button class="tab" data-tab="orders" type="button"><span data-icon="cart"></span> سفارش‌ها <i class="tab-count" id="oCount" hidden></i></button>
     <button class="tab" data-tab="cats" type="button"><span data-icon="grid"></span> دسته‌بندی‌ها</button>
     <button class="tab" data-tab="partners" type="button"><span data-icon="chat"></span> درخواست‌های همکاری <i class="tab-count" id="pCount" hidden></i></button>
     <button class="tab" data-tab="discounts" type="button"><span data-icon="percent"></span> تخفیف‌ها</button>
@@ -176,6 +181,24 @@
       <div class="bar"><div style="flex:1"><h2>دسته‌بندی‌ها</h2><p class="hint" style="margin:0">هر تعداد دسته که بخواهید اضافه کنید. ترتیب نمایش با فلش‌ها عوض می‌شود. روی آیکن بزنید تا عوضش کنید.</p></div>
         <button class="ventura-button" type="button" id="addCat"><span data-icon="plus"></span> دسته جدید</button></div>
       <div class="row-list" id="clist"></div>
+    </div>
+  </section>
+
+  <!-- ORDERS -->
+  <section class="panel" id="tab-orders">
+    <div class="stat" id="oStats"></div>
+    <div class="box">
+      <div class="bar">
+        <div style="flex:1"><h2>سفارش‌های ثبت‌شده</h2><p class="hint" style="margin:0">هر کسی در سایت «ثبت سفارش» بزند، اینجا با نام، شماره، اقلام و مبلغ دیده می‌شود. روی شماره بزنید تا تماس بگیرید.</p></div>
+        <button class="ventura-button" type="button" id="oLoad"><span data-icon="download"></span> به‌روزرسانی لیست</button>
+      </div>
+      <div class="bar">
+        <label class="search"><span data-icon="search"></span><input id="oSearch" type="search" placeholder="جستجوی نام، شماره، شهر یا محصول"></label>
+        <select id="oStatus" class="in" style="width:auto"><option value="all">همه وضعیت‌ها</option></select>
+        <button class="ghost-button" type="button" id="oCsv"><span data-icon="download"></span> خروجی اکسل (CSV)</button>
+      </div>
+      <div class="row-list" id="oList"><div class="empty-st">برای دیدن سفارش‌ها «به‌روزرسانی لیست» را بزنید.</div></div>
+      <p class="note warn" style="margin:14px 0 0">اگر لیست بارگذاری نشد، فیلترشکن را روشن کنید و دوباره امتحان کنید. تنظیمات اتصال همان تنظیمات تب «درخواست‌های همکاری» است.</p>
     </div>
   </section>
 
@@ -287,7 +310,7 @@
 <div class="modal" id="mod" hidden role="dialog" aria-modal="true"><div class="modal-backdrop" data-mclose></div><div class="m-card" id="modBody"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/core.js?v=20261202e"></script>
+<script src="js/core.js?v=20261202f"></script>
 <script>document.write('<script src="data/site.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
 {
@@ -623,10 +646,62 @@
     download('ventura-partners-' + V.today() + '.csv', csv, 'text/csv;charset=utf-8');
   });
 
+  /* ================= ORDERS ================= */
+  const OSTAT = ['جدید', 'تماس گرفته شد', 'تأیید و پرداخت شد', 'ارسال شد', 'تحویل شد', 'لغو شد'];
+  $('#oStatus').innerHTML += OSTAT.map(x => '<option>' + x + '</option>').join('');
+  let ORD = [], ordLoaded = false; const of2 = { q: '', st: 'all' };
+  const faNum = n => V.num(Number(n) || 0);
+  function renderOrd() {
+    const newN = ORD.filter(r => (r.status || 'جدید') === 'جدید').length;
+    $('#oCount').hidden = !newN; $('#oCount').textContent = V.num(newN);
+    const sum = ORD.filter(r => r.status !== 'لغو شد').reduce((a, r) => a + (Number(r.total) || 0), 0);
+    $('#oStats').innerHTML = '<div><b>' + V.num(ORD.length) + '</b><small>کل سفارش‌ها</small></div><div><b>' + V.num(newN) + '</b><small>سفارش جدید</small></div><div><b>' + V.num(ORD.filter(r => r.status === 'تحویل شد').length) + '</b><small>تحویل شده</small></div><div><b>' + faNum(sum) + '</b><small>جمع مبلغ (تومان، بدون لغوشده‌ها)</small></div>';
+    if (!ordLoaded) return;
+    const q = V.enDigits(of2.q).trim().toLowerCase();
+    const list = ORD.filter(r => (of2.st === 'all' || (r.status || 'جدید') === of2.st) && (!q || [r.name, r.phone, r.city, r.items, r.address].join(' ').toLowerCase().includes(q)));
+    $('#oList').innerHTML = list.length ? list.map(r => {
+      const st = r.status || 'جدید';
+      return '<div class="r-card o-card' + (st === 'جدید' ? ' st-new' : '') + '" data-id="' + e(r.id) + '">' +
+        '<div><b>' + e(r.name) + (st === 'جدید' ? ' <span class="badge-st">جدید</span>' : '') + '</b><a class="r-phone" href="tel:' + e(r.phone) + '">' + V.icon('phone') + e(V.faDigits(r.phone)) + '</a><small>' + e(faDate(r.date)) + '</small>' +
+        '<div class="r-kv"><span>تحویل: </span>' + e(r.delivery) + '<br><span>شهر: </span>' + e(r.city) + (r.address ? '<br><span>آدرس: </span>' + e(r.address) : '') + (r.note ? '<br><span>توضیحات: </span>' + e(r.note) : '') + '</div></div>' +
+        '<div><span class="o-total">' + faNum(r.total) + ' تومان</span><div class="o-items">' + e(V.faDigits(r.items)) + '</div></div>' +
+        '<div class="r-side"><select class="in" data-ost aria-label="وضعیت سفارش">' + OSTAT.map(x => '<option' + (x === st ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+        '<div class="acts"><button class="sbtn" type="button" data-ocopy title="کپی اطلاعات">' + V.icon('edit') + '</button><button class="sbtn danger" type="button" data-odel title="حذف">' + V.icon('trash') + '</button></div></div></div>';
+    }).join('') : '<div class="empty-st">' + (ORD.length ? 'موردی با این فیلتر نیست.' : 'هنوز سفارشی ثبت نشده است.') + '</div>';
+  }
+  async function loadOrd() {
+    $('#oList').innerHTML = '<div class="empty-st">در حال بارگذاری…</div>';
+    try { const j = await pApi({ action: 'list', sheet: 'orders' }); ORD = (j.rows || []).sort((a, b) => String(b.date).localeCompare(String(a.date))); ordLoaded = true; renderOrd(); }
+    catch (x) { ordLoaded = false; $('#oList').innerHTML = '<div class="empty-st">' + (x.message === 'setup' ? 'اول در تب «درخواست‌های همکاری»، بخش «تنظیمات اتصال» را کامل کنید.' : x.message === 'key' ? 'کلید مدیریت اشتباه است.' : 'لیست بارگذاری نشد. فیلترشکن را روشن کنید و دوباره «به‌روزرسانی لیست» را بزنید.') + '</div>'; }
+  }
+  $('#oLoad').addEventListener('click', loadOrd);
+  $('#oSearch').addEventListener('input', ev => { of2.q = ev.target.value; renderOrd(); });
+  $('#oStatus').addEventListener('change', ev => { of2.st = ev.target.value; renderOrd(); });
+  $('#oList').addEventListener('change', async ev => {
+    if (!ev.target.matches('[data-ost]')) return;
+    const id = ev.target.closest('[data-id]').dataset.id, r = ORD.find(x => String(x.id) === id), old = r.status;
+    r.status = ev.target.value; renderOrd();
+    try { await pApi({ action: 'status', sheet: 'orders', id, status: r.status }); toast('وضعیت سفارش ذخیره شد'); } catch (x) { r.status = old; renderOrd(); toast('ذخیره نشد؛ اتصال را بررسی کنید', true); }
+  });
+  $('#oList').addEventListener('click', ev => {
+    const card = ev.target.closest('[data-id]'); if (!card) return; const id = card.dataset.id, r = ORD.find(x => String(x.id) === id);
+    if (ev.target.closest('[data-ocopy]')) { const t = ['نام: ' + r.name, 'تماس: ' + r.phone, 'تحویل: ' + r.delivery, 'شهر: ' + r.city, 'آدرس: ' + (r.address || '-'), 'اقلام:\n' + r.items, 'جمع: ' + r.total + ' تومان', 'توضیحات: ' + (r.note || '-')].join('\n'); navigator.clipboard.writeText(t).then(() => toast('کپی شد'), () => toast('کپی ممکن نشد', true)); }
+    if (ev.target.closest('[data-odel]')) ask('سفارش «' + r.name + '» حذف شود؟ این کار قابل بازگشت نیست.', async () => {
+      try { await pApi({ action: 'delete', sheet: 'orders', id }); ORD = ORD.filter(x => String(x.id) !== id); renderOrd(); toast('حذف شد'); } catch (x) { toast('حذف نشد؛ اتصال را بررسی کنید', true); }
+    }, 'حذف شود');
+  });
+  $('#oCsv').addEventListener('click', () => {
+    if (!ORD.length) { toast('اول لیست را بارگذاری کنید', true); return; }
+    const cols = [['date', 'تاریخ'], ['name', 'نام'], ['phone', 'تماس'], ['delivery', 'تحویل'], ['city', 'شهر'], ['address', 'آدرس'], ['items', 'اقلام'], ['total', 'جمع (تومان)'], ['note', 'توضیحات'], ['status', 'وضعیت']];
+    const q = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
+    const csv = '\ufeff' + cols.map(c => q(c[1])).join(',') + '\n' + ORD.map(r => cols.map(c => q(c[0] === 'date' ? faDate(r.date) : c[0] === 'phone' ? '\u200e' + r.phone : r[c[0]])).join(',')).join('\n');
+    download('ventura-orders-' + V.today() + '.csv', csv, 'text/csv;charset=utf-8');
+  });
+
   /* ---------- render ---------- */
   function render(t) {
     t = t || ($('.tab.active') || {}).dataset.tab;
-    if (t === 'partners') { if (!reqLoaded && $('#pEndpoint').value && $('#pKey').value) loadReq(); else renderReq(); } else if (t === 'products') renderProducts(); else if (t === 'cats') renderCats(); else if (t === 'discounts') renderDiscounts(); else if (t === 'look') renderLook();
+    if (t === 'orders') { if (!ordLoaded && $('#pEndpoint').value && $('#pKey').value) loadOrd(); else renderOrd(); } else if (t === 'partners') { if (!reqLoaded && $('#pEndpoint').value && $('#pKey').value) loadReq(); else renderReq(); } else if (t === 'products') renderProducts(); else if (t === 'cats') renderCats(); else if (t === 'discounts') renderDiscounts(); else if (t === 'look') renderLook();
   }
   save(true); render('products');
 }
