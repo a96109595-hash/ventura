@@ -491,6 +491,25 @@ select { height: 52px; border-radius: 16px; border: 1.5px solid var(--line); bac
 .d-empty .ic { width: 56px; height: 56px; color: var(--lilac); margin: 0 auto 10px; display: block; }
 .link-btn { background: none; border: 0; color: var(--muted); cursor: pointer; text-decoration: underline; font-size: 14px; }
 
+/* Order form (cart drawer) */
+.order-form { margin-top: 6px; background: #fff; border: 1.5px solid var(--lilac); border-radius: 18px; padding: 14px; display: grid; gap: 10px; }
+.order-form h3 { margin: 0; font-size: 16px; color: var(--ventura-purple); display: flex; align-items: center; gap: 6px; }
+.order-form h3 .ic { color: var(--ventura-green); }
+.order-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; font-weight: 700; color: var(--ventura-purple); }
+.order-form label small { font-weight: 400; color: var(--muted); }
+.order-form input, .order-form select, .order-form textarea { height: 46px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 12px; background: #fff; font-size: 16px; font-weight: 400; color: var(--ink); width: 100%; }
+.order-form textarea { height: auto; padding: 10px 12px; resize: vertical; }
+.order-form input[dir=ltr] { text-align: right; }
+.order-form input:focus, .order-form select:focus, .order-form textarea:focus { outline: 0; border-color: var(--purple-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lilac) 30%, transparent); }
+.order-form .bad { border-color: #c0392b !important; }
+.order-form .pf-msg { margin-top: 0; }
+.order-done { text-align: center; padding: 24px 6px; }
+.od-ic { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 12px; background: var(--ventura-green); color: #fff; animation: pop .5s var(--ease); }
+.od-ic .ic { width: 38px; height: 38px; }
+.order-done h3 { color: var(--ventura-purple); margin: 0 0 8px; }
+.order-done p { margin: 0 0 12px; font-size: 15px; }
+.od-items { text-align: right; white-space: pre-wrap; font: 13.5px/1.9 'Vazirmatn', Tahoma, sans-serif; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin: 0; }
+
 /* Toast */
 .toast { position: fixed; bottom: 24px; right: 50%; translate: 50% 0; z-index: 80; background: var(--ink); color: #fff; padding: 10px 20px; border-radius: 14px; font-weight: 600; opacity: 0; transform: translateY(20px); transition: .35s var(--ease); pointer-events: none; display: flex; gap: 8px; align-items: center; }
 .toast.show { opacity: 1; transform: translateY(0); }
