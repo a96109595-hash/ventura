@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Sitemap: https://a96109595-hash.github.io/ventura/sitemap.xml

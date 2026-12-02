@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>پنل مدیریت ونتورا</title>
+<link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  body { background: #f6f1f8; }
+  .bg-blobs { display: none; }
+  .a-top { position: sticky; top: 0; z-index: 30; background: var(--ventura-purple); color: #fff; }
+  .a-top-in { display: flex; align-items: center; gap: 12px; min-height: 66px; flex-wrap: wrap; padding-block: 8px; }
+  .a-top img { width: 44px; height: 44px; border-radius: 12px; }
+  .a-top h1 { font-size: 18px; margin: 0; color: #fff; line-height: 1.3; }
+  .a-top h1 small { display: block; font-size: 12px; font-weight: 400; color: var(--green); }
+  .a-top .sp { flex: 1; }
+  .dirty { font-size: 13px; background: rgba(255,255,255,.14); padding: 4px 12px; border-radius: 99px; display: inline-flex; gap: 6px; align-items: center; }
+  .dirty::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .dirty.on::before { background: #ffb74d; }
+  .a-top .ghost-button { min-height: 42px; padding: 6px 14px; }
+  .a-top .ventura-button { background: var(--ventura-green); color: var(--ink); min-height: 42px; padding: 6px 16px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 16px 0 6px; scrollbar-width: none; }
+  .tab { flex: none; display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; min-height: 46px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; font-weight: 700; color: var(--muted); }
+  .tab.active { background: var(--ventura-purple); border-color: var(--ventura-purple); color: #fff; }
+  .panel { display: none; padding: 10px 0 60px; }
+  .panel.active { display: block; animation: fade .3s ease; }
+  .box { background: #fff; border-radius: 20px; border: 1px solid var(--line); padding: 20px; margin-bottom: 16px; }
+  .box h2 { margin: 0 0 4px; font-size: 20px; color: var(--ventura-purple); }
+  .box > p.hint { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .bar .search { flex: 1 1 240px; }
+  .bar select { height: 50px; }
+  .row-list { display: flex; flex-direction: column; gap: 8px; }
+  .p-row { display: grid; grid-template-columns: 64px minmax(0, 2fr) minmax(0, 1fr) 150px 90px 150px auto; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 16px; border: 1px solid var(--line); background: var(--ice); }
+  .p-row.is-hidden { opacity: .55; }
+  .p-row img { width: 64px; height: 64px; object-fit: contain; border-radius: 12px; background: var(--pastel); }
+  .p-row b { display: block; line-height: 1.5; }
+  .p-row small { color: var(--muted); font-size: 12.5px; }
+  .p-row .final { color: var(--ventura-purple); font-weight: 700; font-size: 13px; }
+  .in { width: 100%; height: 44px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 10px; background: #fff; font-size: 16px; }
+  .in:focus { outline: 0; border-color: var(--purple-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lilac) 35%, transparent); }
+  textarea.in { height: auto; padding: 10px; resize: vertical; }
+  .in-wrap { position: relative; }
+  .in-wrap span { position: absolute; left: 10px; top: 50%; translate: 0 -50%; font-size: 12px; color: var(--muted); pointer-events: none; }
+  .acts { display: flex; gap: 6px; }
+  .sbtn { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; display: grid; place-items: center; color: var(--ventura-purple); }
+  .sbtn:hover { border-color: var(--purple-soft); }
+  .sbtn.danger { color: #b3261e; }
+  .sbtn .ic { width: 18px; height: 18px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .fld { display: flex; flex-direction: column; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ventura-purple); }
+  .fld.full { grid-column: 1 / -1; }
+  .fld small { font-weight: 400; color: var(--muted); }
+  .chk { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; min-height: 44px; }
+  .chk input { width: 20px; height: 20px; accent-color: var(--ventura-purple); }
+  .c-row { display: grid; grid-template-columns: auto 56px minmax(0, 1.2fr) minmax(0, 2fr) 120px auto; gap: 10px; align-items: center; padding: 10px; border-radius: 16px; border: 1px solid var(--line); background: var(--ice); }
+  .ic-pick { width: 56px; height: 56px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; display: grid; place-items: center; cursor: pointer; color: var(--ventura-purple); }
+  .ic-pick .ic { width: 26px; height: 26px; }
+  .ic-menu { display: grid; grid-template-columns: repeat(6, 48px); gap: 6px; }
+  .ic-menu button { width: 48px; height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; display: grid; place-items: center; color: var(--ventura-purple); }
+  .ic-menu button:hover, .ic-menu button.sel { background: var(--ventura-purple); color: #fff; }
+  .order-btns { display: flex; flex-direction: column; gap: 2px; }
+  .order-btns button { width: 32px; height: 24px; border: 1px solid var(--line); background: #fff; border-radius: 8px; cursor: pointer; font-size: 12px; }
+  .themes { display: flex; flex-wrap: wrap; gap: 10px; }
+  .theme-btn { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; min-width: 140px; font-weight: 700; color: var(--ink); }
+  .theme-btn:hover { border-color: var(--purple-soft); }
+  .sw { display: flex; height: 28px; border-radius: 10px; overflow: hidden; }
+  .sw i { flex: 1; }
+  .colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .color { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 14px; border: 1.5px solid var(--line); background: #fff; font-size: 14px; font-weight: 600; }
+  .color input[type=color] { width: 44px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; }
+  .color code { font-size: 12px; color: var(--muted); direction: ltr; }
+  .live { margin-top: 14px; border-radius: 20px; padding: 18px; background: var(--ice); border: 1px dashed var(--lilac); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .log { background: #1f1226; color: #e9dcef; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; max-height: 260px; overflow: auto; white-space: pre-wrap; direction: rtl; min-height: 60px; }
+  .log .ok { color: var(--green); } .log .err { color: #ff9c8f; }
+  .m-card { position: relative; width: min(760px, 100% - 24px); max-height: calc(100% - 40px); overflow: auto; margin: 20px auto; top: 50%; translate: 0 -50%; background: #fff; border-radius: 24px; padding: 22px; animation: pop .35s var(--ease); }
+  .m-card h2 { margin: 0 0 14px; color: var(--ventura-purple); font-size: 20px; }
+  .m-foot { display: flex; gap: 10px; justify-content: flex-start; margin-top: 18px; flex-wrap: wrap; }
+  .img-drop { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 12px; align-items: center; }
+  .img-drop img { width: 140px; height: 140px; object-fit: contain; border-radius: 16px; background: radial-gradient(circle, #fff, var(--pastel) 70%, var(--lilac)); border: 1.5px dashed var(--lilac); }
+  .file-btn { position: relative; overflow: hidden; }
+  .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .empty-st { text-align: center; padding: 30px; color: var(--muted); }
+  .note { background: color-mix(in srgb, var(--green) 35%, #fff); border-radius: 14px; padding: 12px 14px; font-size: 14px; margin: 0 0 12px; }
+  .note.warn { background: #fff3e0; }
+  .stat { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat div { flex: 1 1 140px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; }
+  .stat b { display: block; font-size: 24px; color: var(--ventura-purple); }
+  .stat small { color: var(--muted); }
+  .d-row { display: grid; grid-template-columns: 48px minmax(0, 2fr) 110px 170px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--ice); }
+  .d-row img { width: 48px; height: 48px; object-fit: contain; border-radius: 10px; background: var(--pastel); }
+  @media (max-width: 900px) {
+    .p-row { grid-template-columns: 64px minmax(0, 1fr) auto; }
+    .p-row .c-cat { display: none; }
+    .p-row .c-price, .p-row .c-off, .p-row .c-stock { grid-column: span 1; }
+    .p-row .c-price { grid-column: 1 / 3; } .p-row .c-off { grid-column: 3; }
+    .p-row .c-stock { grid-column: 1 / -1; }
+    .p-row .acts { grid-column: 3; grid-row: 1; }
+    .c-row { grid-template-columns: auto 56px minmax(0, 1fr); }
+    .c-row .c-desc, .c-row .c-off2 { grid-column: 1 / -1; }
+    .c-row .acts { grid-column: 1 / -1; justify-content: flex-start; }
+    .d-row { grid-template-columns: 48px minmax(0, 1fr); }
+    .d-row > :nth-child(n+3) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) {
+    .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); }
+    .img-drop { grid-template-columns: minmax(0, 1fr); }
+    .a-top h1 small { display: none; }
+    .m-card { width: 100%; max-height: 100%; margin: 0; top: auto; bottom: 0; position: absolute; translate: none; border-radius: 24px 24px 0 0; }
+  }
+</style>
+</head>
+<body>
+<header class="a-top">
+  <div class="wrap a-top-in">
+    <img src="images/logo-mark.png" alt="">
+    <h1>پنل مدیریت ونتورا<small>محصولات، دسته‌بندی، تخفیف و ظاهر سایت</small></h1>
+    <span class="dirty" id="dirty">همه‌چیز منتشر شده</span>
+    <span class="sp"></span>
+    <a class="ghost-button" href="index.html#preview" target="_blank" rel="noopener" id="previewBtn"><span data-icon="eye"></span> پیش‌نمایش</a>
+    <button class="ventura-button" type="button" id="goPublish"><span data-icon="upload"></span> انتشار</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="products" type="button"><span data-icon="box"></span> محصولات</button>
+    <button class="tab" data-tab="cats" type="button"><span data-icon="grid"></span> دسته‌بندی‌ها</button>
+    <button class="tab" data-tab="discounts" type="button"><span data-icon="percent"></span> تخفیف‌ها</button>
+    <button class="tab" data-tab="look" type="button"><span data-icon="palette"></span> ظاهر و تنظیمات</button>
+    <button class="tab" data-tab="publish" type="button"><span data-icon="upload"></span> انتشار و پشتیبان</button>
+  </nav>
+
+  <!-- PRODUCTS -->
+  <section class="panel active" id="tab-products">
+    <div class="stat" id="stats"></div>
+    <div class="box">
+      <div class="bar">
+        <label class="search"><span data-icon="search"></span><input id="pq" type="search" placeholder="جستجوی نام یا کد محصول"></label>
+        <select id="pcat" class="in" style="width:auto"></select>
+        <button class="ventura-button" type="button" id="addProduct"><span data-icon="plus"></span> محصول جدید</button>
+      </div>
+      <div class="row-list" id="plist"></div>
+    </div>
+    <div class="box">
+      <h2>تغییر گروهی قیمت</h2>
+      <p class="hint">برای وقتی که قیمت‌ها بالا یا پایین می‌رود: قیمت همه محصولات (یا یک دسته) را یک‌جا به درصد تغییر دهید. قیمت‌ها به هزار تومان گرد می‌شوند.</p>
+      <div class="bar">
+        <select id="bulkCat" class="in" style="width:auto"></select>
+        <div class="in-wrap" style="width:160px"><input class="in" id="bulkPct" inputmode="decimal" placeholder="مثلاً 10 یا -5"><span>درصد</span></div>
+        <button class="ghost-button" type="button" id="bulkApply">اعمال تغییر قیمت</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="panel" id="tab-cats">
+    <div class="box">
+      <div class="bar"><div style="flex:1"><h2>دسته‌بندی‌ها</h2><p class="hint" style="margin:0">هر تعداد دسته که بخواهید اضافه کنید. ترتیب نمایش با فلش‌ها عوض می‌شود. روی آیکن بزنید تا عوضش کنید.</p></div>
+        <button class="ventura-button" type="button" id="addCat"><span data-icon="plus"></span> دسته جدید</button></div>
+      <div class="row-list" id="clist"></div>
+    </div>
+  </section>
+
+  <!-- DISCOUNTS -->
+  <section class="panel" id="tab-discounts">
+    <div class="box">
+      <h2>تخفیف دسته‌ها</h2>
+      <p class="hint">تخفیف یک دسته روی همه محصولات آن دسته اعمال می‌شود. اگر محصولی تخفیف بیشتری داشته باشد، تخفیف بیشتر حساب می‌شود.</p>
+      <div class="row-list" id="dcats"></div>
+    </div>
+    <div class="box">
+      <div class="bar"><div style="flex:1"><h2>تخفیف محصولات</h2><p class="hint" style="margin:0">درصد تخفیف و (اختیاری) تاریخ پایان. بعد از تاریخ پایان، تخفیف خودکار برداشته می‌شود.</p></div>
+        <button class="ghost-button" type="button" id="clearOffs">حذف همه تخفیف‌ها</button></div>
+      <div class="row-list" id="dprods"></div>
+    </div>
+  </section>
+
+  <!-- LOOK & SETTINGS -->
+  <section class="panel" id="tab-look">
+    <div class="box">
+      <h2>طرح رنگی آماده</h2>
+      <p class="hint">با یک کلیک ظاهر کل سایت عوض می‌شود (ری‌دیزاین سریع). بعداً می‌توانید هر رنگ را جدا تغییر دهید.</p>
+      <div class="themes" id="themes"></div>
+    </div>
+    <div class="box">
+      <h2>رنگ‌ها و شکل</h2>
+      <div class="colors" id="colors"></div>
+      <div class="grid3" style="margin-top:14px">
+        <label class="fld">گردی گوشه‌ها: <b id="radV"></b><input type="range" min="0" max="32" id="radius"></label>
+        <label class="chk"><input type="checkbox" id="anim"> انیمیشن‌ها روشن باشد</label>
+      </div>
+      <div class="live" id="live"><button class="ventura-button" type="button">دکمه اصلی</button><button class="ghost-button" type="button">دکمه دوم</button><span class="hero-badge">برچسب</span><span class="ventura-highlight" style="font-weight:900;font-size:20px">متن برجسته</span></div>
+    </div>
+    <div class="box">
+      <h2>بخش‌های صفحه اصلی</h2>
+      <div class="bar" id="secToggles"></div>
+    </div>
+    <div class="box">
+      <h2>متن‌های سایت</h2>
+      <div class="grid2" id="texts"></div>
+    </div>
+    <div class="box">
+      <h2>اطلاعات تماس و دامنه</h2>
+      <div class="grid2" id="contact"></div>
+    </div>
+  </section>
+
+  <!-- PUBLISH -->
+  <section class="panel" id="tab-publish">
+    <div class="box">
+      <h2>انتشار مستقیم در سایت (گیت‌هاب)</h2>
+      <p class="hint">اگر سایت روی GitHub Pages است، با یک کلیک همه تغییرات (محصولات، عکس‌ها، تنظیمات و سئو) منتشر می‌شود. حداکثر چند دقیقه بعد روی سایت دیده می‌شود.</p>
+      <p class="note warn">توکن فقط روی همین مرورگر ذخیره می‌شود و جایی ارسال نمی‌شود، جز خود گیت‌هاب. روی کامپیوتر عمومی وارد نکنید.</p>
+      <div class="grid2">
+        <label class="fld">نام کاربری گیت‌هاب<input class="in" id="ghOwner" dir="ltr" placeholder="ventura-shop"></label>
+        <label class="fld">نام مخزن (Repository)<input class="in" id="ghRepo" dir="ltr" placeholder="ventura-shop.github.io"></label>
+        <label class="fld">شاخه (Branch)<input class="in" id="ghBranch" dir="ltr" placeholder="main"></label>
+        <label class="fld">توکن دسترسی (Token)<input class="in" id="ghToken" dir="ltr" type="password" placeholder="github_pat_…"><small>راهنمای ساخت توکن در فایل راهنما آمده است.</small></label>
+      </div>
+      <div class="m-foot">
+        <button class="ventura-button" type="button" id="publishBtn"><span data-icon="upload"></span> انتشار تغییرات در سایت</button>
+        <button class="ghost-button" type="button" id="testBtn">بررسی اتصال</button>
+      </div>
+      <div class="log" id="log" style="margin-top:14px">آماده.</div>
+    </div>
+    <div class="box">
+      <h2>روش دستی و پشتیبان‌گیری</h2>
+      <p class="hint">اگر نمی‌خواهید از توکن استفاده کنید: فایل داده را بگیرید و در مخزن، جای <code>data/site.js</code> بگذارید.</p>
+      <div class="bar">
+        <button class="ghost-button" type="button" id="dlSite"><span data-icon="download"></span> دانلود data/site.js</button>
+        <button class="ghost-button" type="button" id="copySite">کپی محتوای site.js</button>
+        <button class="ghost-button" type="button" id="dlBackup"><span data-icon="download"></span> پشتیبان (JSON)</button>
+        <label class="ghost-button file-btn"><span data-icon="upload"></span> بازگردانی از پشتیبان<input type="file" id="impBackup" accept=".json,application/json"></label>
+        <button class="ghost-button" type="button" id="resetDraft" style="color:#b3261e">دور ریختن تغییرات منتشرنشده</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal shell -->
+<div class="modal" id="mod" hidden role="dialog" aria-modal="true"><div class="modal-backdrop" data-mclose></div><div class="m-card" id="modBody"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="js/core.js"></script>
+<script src="data/site.js"></script>
+<script>
+{
+  const V = window.V;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const e = V.esc;
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (x) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); return true; } catch (x) { return false; } }, del(k) { try { localStorage.removeItem(k); } catch (x) { } } };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const PUBLISHED = clone(window.VENTURA_DATA || { settings: {}, categories: [], products: [] });
+  let D;
+  try { D = JSON.parse(store.get('ventura_draft')); } catch (x) { }
+  if (!D || !D.products) D = clone(PUBLISHED);
+  D.settings = D.settings || {}; D.settings.theme = D.settings.theme || {}; D.settings.sections = D.settings.sections || {};
+
+  $$('[data-icon]').forEach(el => { el.innerHTML = V.icon(el.dataset.icon); });
+  let tt; const toast = (m, bad) => { const t = $('#toast'); t.innerHTML = V.icon(bad ? 'close' : 'check') + e(m); t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); };
+
+  /* ---------- save / dirty ---------- */
+  const isDirty = () => JSON.stringify(D) !== JSON.stringify(PUBLISHED) && store.get('ventura_published_sig') !== JSON.stringify(D).length + ':' + hash(JSON.stringify(D));
+  function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; }
+  const save = () => {
+    if (!store.set('ventura_draft', JSON.stringify(D))) toast('حافظه مرورگر پر است؛ عکس‌ها را کوچک‌تر کنید یا منتشر کنید.', true);
+    const d = isDirty(); const el = $('#dirty'); el.classList.toggle('on', d); el.textContent = d ? 'تغییرات منتشرنشده دارید' : 'همه‌چیز منتشر شده';
+    V.applyTheme(D.settings.theme);
+  };
+
+  /* ---------- tabs ---------- */
+  const showTab = t => { $$('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === t)); $$('.panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t)); render(t); };
+  $$('.tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  $('#goPublish').addEventListener('click', () => showTab('publish'));
+
+  /* ---------- modal helpers ---------- */
+  const modal = (html, onReady) => { $('#modBody').innerHTML = html; $('#mod').hidden = false; document.body.style.overflow = 'hidden'; onReady && onReady($('#modBody')); };
+  const closeModal = () => { $('#mod').hidden = true; document.body.style.overflow = ''; };
+  $('#mod').addEventListener('click', ev => { if (ev.target.closest('[data-mclose]')) closeModal(); });
+  addEventListener('keydown', ev => { if (ev.key === 'Escape') closeModal(); });
+  const ask = (msg, yes, label) => modal('<h2>مطمئن هستید؟</h2><p>' + e(msg) + '</p><div class="m-foot"><button class="ventura-button" id="yes" type="button">' + e(label || 'بله') + '</button><button class="ghost-button" data-mclose type="button">انصراف</button></div>', b => $('#yes', b).onclick = () => { closeModal(); yes(); });
+
+  const catName = id => (D.categories.find(c => c.id === id) || {}).name || '— بدون دسته —';
+  const catOpts = (sel, withAll) => (withAll ? '<option value="all">همه دسته‌ها</option>' : '') + D.categories.map(c => '<option value="' + e(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + e(c.name) + '</option>').join('');
+  const toNum = v => Number(V.enDigits(v).replace(/[^\d.-]/g, '')) || 0;
+
+  /* ================= PRODUCTS ================= */
+  const pf = { q: '', cat: 'all' };
+  function renderProducts() {
+    $('#pcat').innerHTML = catOpts(pf.cat, true); $('#pcat').value = pf.cat;
+    $('#bulkCat').innerHTML = catOpts('', true);
+    const offs = D.products.filter(p => V.discountOf(p, D) > 0).length;
+    $('#stats').innerHTML = '<div><b>' + V.num(D.products.length) + '</b><small>محصول</small></div><div><b>' + V.num(D.categories.length) + '</b><small>دسته‌بندی</small></div><div><b>' + V.num(offs) + '</b><small>محصول تخفیف‌دار</small></div><div><b>' + V.num(D.products.filter(p => p.stock === 'out').length) + '</b><small>ناموجود</small></div>';
+    const q = V.enDigits(pf.q).trim().toLowerCase();
+    const list = D.products.filter(p => (pf.cat === 'all' || p.category === pf.cat) && (!q || (p.name + ' ' + (p.code || '')).toLowerCase().includes(q)));
+    $('#plist').innerHTML = list.length ? list.map(p => {
+      const d = V.discountOf(p, D);
+      return '<div class="p-row' + (p.hidden ? ' is-hidden' : '') + '" data-id="' + e(p.id) + '">' +
+        '<img src="' + e(p.image || 'images/logo-mark.png') + '" alt="">' +
+        '<div><b>' + e(p.name) + (p.hidden ? ' (مخفی)' : '') + '</b><small>' + e(p.code || '') + (p.featured ? ' • ویژه' : '') + '</small></div>' +
+        '<div class="c-cat"><small>' + e(catName(p.category)) + '</small></div>' +
+        '<label class="c-price"><div class="in-wrap"><input class="in" data-f="price" inputmode="numeric" value="' + e(p.price) + '" aria-label="قیمت"><span>تومان</span></div>' + (d ? '<small class="final">بعد از تخفیف: ' + V.num(V.finalPrice(p, D)) + '</small>' : '') + '</label>' +
+        '<div class="c-off in-wrap"><input class="in" data-f="discount" inputmode="numeric" value="' + e(p.discount || 0) + '" aria-label="درصد تخفیف"><span>٪</span></div>' +
+        '<select class="in c-stock" data-f="stock" aria-label="موجودی">' + Object.keys(V.STOCK).map(k => '<option value="' + k + '"' + (p.stock === k ? ' selected' : '') + '>' + V.STOCK[k] + '</option>').join('') + '</select>' +
+        '<div class="acts"><button class="sbtn" type="button" data-act="edit" title="ویرایش">' + V.icon('edit') + '</button><button class="sbtn" type="button" data-act="dup" title="کپی">' + V.icon('plus') + '</button><button class="sbtn danger" type="button" data-act="del" title="حذف">' + V.icon('trash') + '</button></div></div>';
+    }).join('') : '<div class="empty-st">محصولی نیست. با «محصول جدید» اضافه کنید.</div>';
+  }
+  $('#pq').addEventListener('input', ev => { pf.q = ev.target.value; renderProducts(); });
+  $('#pcat').addEventListener('change', ev => { pf.cat = ev.target.value; renderProducts(); });
+  $('#plist').addEventListener('change', ev => {
+    const row = ev.target.closest('[data-id]'), f = ev.target.dataset.f; if (!row || !f) return;
+    const p = D.products.find(x => x.id === row.dataset.id);
+    p[f] = f === 'stock' ? ev.target.value : f === 'discount' ? Math.max(0, Math.min(90, toNum(ev.target.value))) : Math.max(0, toNum(ev.target.value));
+    save(); renderProducts(); toast('ذخیره شد');
+  });
+  $('#plist').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-act]'); if (!b) return;
+    const id = b.closest('[data-id]').dataset.id, i = D.products.findIndex(x => x.id === id);
+    if (b.dataset.act === 'edit') editProduct(D.products[i]);
+    if (b.dataset.act === 'dup') { const c = clone(D.products[i]); c.id = V.uid(); c.name += ' (کپی)'; c.code = ''; D.products.splice(i + 1, 0, c); save(); renderProducts(); editProduct(c); }
+    if (b.dataset.act === 'del') ask('محصول «' + D.products[i].name + '» حذف شود؟', () => { D.products.splice(i, 1); save(); renderProducts(); toast('حذف شد'); }, 'حذف شود');
+  });
+  $('#addProduct').addEventListener('click', () => {
+    if (!D.categories.length) { toast('اول یک دسته‌بندی بسازید', true); showTab('cats'); return; }
+    editProduct({ id: V.uid(), code: 'VT-' + (100 + D.products.length + 1), name: '', category: pf.cat !== 'all' ? pf.cat : D.categories[0].id, price: 0, discount: 0, discountEnd: '', image: '', short: '', specs: [], stock: 'in', featured: false, badge: '' }, true);
+  });
+  $('#bulkApply').addEventListener('click', () => {
+    const pct = toNum($('#bulkPct').value), cat = $('#bulkCat').value;
+    if (!pct) { toast('درصد را وارد کنید', true); return; }
+    const list = D.products.filter(p => cat === 'all' || p.category === cat);
+    ask('قیمت ' + V.num(list.length) + ' محصول ' + (pct > 0 ? V.faDigits(pct) + '٪ افزایش' : V.faDigits(-pct) + '٪ کاهش') + ' پیدا کند؟', () => {
+      list.forEach(p => { p.price = Math.max(0, Math.round(p.price * (1 + pct / 100) / 1000) * 1000); });
+      save(); renderProducts(); $('#bulkPct').value = ''; toast('قیمت‌ها به‌روز شد');
+    }, 'اعمال شود');
+  });
+
+  /* image → resized webp data URL */
+  const resizeImage = file => new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const img = new Image(); img.onload = () => { const max = 900, s = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); let u = c.toDataURL('image/webp', .84); if (!u.startsWith('data:image/webp')) u = c.toDataURL('image/jpeg', .85); res(u); }; img.onerror = rej; img.src = fr.result; };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+
+  function editProduct(p, isNew) {
+    const st = Object.keys(V.STOCK).map(k => '<option value="' + k + '"' + (p.stock === k ? ' selected' : '') + '>' + V.STOCK[k] + '</option>').join('');
+    modal('<h2>' + (isNew ? 'محصول جدید' : 'ویرایش محصول') + '</h2><form id="pf" class="grid2">' +
+      '<label class="fld full">نام محصول *<input class="in" name="name" required value="' + e(p.name) + '" placeholder="مثلاً هیتر برقی فن‌دار ۲۰۰۰ وات"></label>' +
+      '<label class="fld">دسته‌بندی<select class="in" name="category">' + catOpts(p.category) + '</select></label>' +
+      '<label class="fld">کد محصول<input class="in" name="code" value="' + e(p.code || '') + '" dir="ltr"></label>' +
+      '<label class="fld">قیمت (تومان) *<input class="in" name="price" inputmode="numeric" value="' + e(p.price || '') + '"><small id="pricePrev"></small></label>' +
+      '<label class="fld">موجودی<select class="in" name="stock">' + st + '</select></label>' +
+      '<label class="fld">درصد تخفیف<input class="in" name="discount" inputmode="numeric" value="' + e(p.discount || 0) + '"></label>' +
+      '<label class="fld">پایان تخفیف (اختیاری)<input class="in" type="date" name="discountEnd" value="' + e(p.discountEnd || '') + '" dir="ltr"><small>خالی = بدون تاریخ پایان</small></label>' +
+      '<label class="fld">برچسب کارت (اختیاری)<input class="in" name="badge" value="' + e(p.badge || '') + '" placeholder="پرفروش / جدید / فصلی"></label>' +
+      '<div class="fld"><label class="chk"><input type="checkbox" name="featured"' + (p.featured ? ' checked' : '') + '> نمایش در اول لیست (ویژه)</label><label class="chk"><input type="checkbox" name="hidden"' + (p.hidden ? ' checked' : '') + '> مخفی از سایت</label></div>' +
+      '<label class="fld full">توضیح کوتاه<input class="in" name="short" value="' + e(p.short || '') + '" placeholder="یک جمله درباره کاربرد محصول"></label>' +
+      '<label class="fld full">مشخصات (هر خط یک مورد)<textarea class="in" name="specs" rows="4">' + e((p.specs || []).join('\n')) + '</textarea></label>' +
+      '<div class="fld full">عکس محصول<div class="img-drop"><img id="imgPrev" src="' + e(p.image || 'images/logo-mark.png') + '" alt=""><div style="display:flex;flex-direction:column;gap:8px">' +
+      '<label class="ghost-button file-btn"><span>' + V.icon('upload') + ' انتخاب عکس از گوشی/کامپیوتر</span><input type="file" accept="image/*" id="imgFile"></label>' +
+      '<input class="in" name="image" dir="ltr" value="' + e(String(p.image || '').startsWith('data:') ? '' : p.image || '') + '" placeholder="یا آدرس عکس: images/products/x.webp"><small>عکس خودکار کوچک و فشرده می‌شود. عکس با پس‌زمینه سفید یا بدون پس‌زمینه بهترین نتیجه را دارد.</small></div></div></div>' +
+      '</form><div class="m-foot"><button class="ventura-button" type="button" id="pSave">' + V.icon('check') + ' ذخیره محصول</button><button class="ghost-button" type="button" data-mclose>انصراف</button></div>', b => {
+      const f = $('#pf', b); let img = p.image || '';
+      const upd = () => { const pr = toNum(f.price.value), d = toNum(f.discount.value); $('#pricePrev', b).textContent = pr ? V.price(pr) + (d ? ' ← با تخفیف: ' + V.price(Math.round(pr * (100 - d) / 100 / 1000) * 1000) : '') : ''; };
+      f.price.oninput = f.discount.oninput = upd; upd();
+      f.image.oninput = () => { img = f.image.value.trim(); $('#imgPrev', b).src = img || 'images/logo-mark.png'; };
+      $('#imgFile', b).onchange = async ev => { const file = ev.target.files[0]; if (!file) return; try { img = await resizeImage(file); $('#imgPrev', b).src = img; f.image.value = ''; } catch (x) { toast('این عکس خوانده نشد', true); } };
+      $('#pSave', b).onclick = () => {
+        if (!f.name.value.trim()) { f.name.focus(); toast('نام محصول را بنویسید', true); return; }
+        Object.assign(p, { name: f.name.value.trim(), category: f.category.value, code: f.code.value.trim(), price: Math.max(0, toNum(f.price.value)), stock: f.stock.value, discount: Math.max(0, Math.min(90, toNum(f.discount.value))), discountEnd: f.discountEnd.value, badge: f.badge.value.trim(), featured: f.featured.checked, hidden: f.hidden.checked, short: f.short.value.trim(), specs: f.specs.value.split('\n').map(s => s.trim()).filter(Boolean), image: img });
+        if (isNew) D.products.unshift(p);
+        save(); closeModal(); renderProducts(); toast(isNew ? 'محصول اضافه شد' : 'محصول ذخیره شد');
+      };
+      f.name.focus();
+    });
+  }
+
+  /* ================= CATEGORIES ================= */
+  function renderCats() {
+    $('#clist').innerHTML = D.categories.length ? D.categories.map((c, i) =>
+      '<div class="c-row" data-i="' + i + '"><div class="order-btns"><button type="button" data-mv="-1" aria-label="بالا">▲</button><button type="button" data-mv="1" aria-label="پایین">▼</button></div>' +
+      '<button type="button" class="ic-pick" data-pick aria-label="انتخاب آیکن">' + V.icon(c.icon) + '</button>' +
+      '<label class="fld">نام دسته<input class="in" data-c="name" value="' + e(c.name) + '"></label>' +
+      '<label class="fld c-desc">توضیح کوتاه<input class="in" data-c="desc" value="' + e(c.desc || '') + '"></label>' +
+      '<label class="fld c-off2">تخفیف دسته<div class="in-wrap"><input class="in" data-c="discount" inputmode="numeric" value="' + e(c.discount || 0) + '"><span>٪</span></div></label>' +
+      '<div class="acts"><small style="color:var(--muted)">' + V.num(D.products.filter(p => p.category === c.id).length) + ' محصول</small><button class="sbtn danger" type="button" data-cdel title="حذف">' + V.icon('trash') + '</button></div></div>'
+    ).join('') : '<div class="empty-st">هنوز دسته‌ای نیست.</div>';
+  }
+  $('#addCat').addEventListener('click', () => { D.categories.push({ id: 'c' + Date.now().toString(36), name: 'دسته جدید', icon: 'box', discount: 0, desc: '' }); save(); renderCats(); const ins = $$('#clist [data-c="name"]'); const last = ins[ins.length - 1]; last.focus(); last.select(); });
+  $('#clist').addEventListener('change', ev => {
+    const row = ev.target.closest('[data-i]'), k = ev.target.dataset.c; if (!row || !k) return;
+    const c = D.categories[+row.dataset.i]; c[k] = k === 'discount' ? Math.max(0, Math.min(90, toNum(ev.target.value))) : ev.target.value.trim();
+    save(); toast('ذخیره شد');
+  });
+  $('#clist').addEventListener('click', ev => {
+    const row = ev.target.closest('[data-i]'); if (!row) return; const i = +row.dataset.i, c = D.categories[i];
+    const mv = ev.target.closest('[data-mv]');
+    if (mv) { const j = i + +mv.dataset.mv; if (j < 0 || j >= D.categories.length) return; [D.categories[i], D.categories[j]] = [D.categories[j], D.categories[i]]; save(); renderCats(); return; }
+    if (ev.target.closest('[data-pick]')) {
+      modal('<h2>آیکن «' + e(c.name) + '»</h2><div class="ic-menu">' + V.ICON_NAMES.map(n => '<button type="button" data-n="' + n + '"' + (n === c.icon ? ' class="sel"' : '') + '>' + V.icon(n) + '</button>').join('') + '</div><div class="m-foot"><button class="ghost-button" data-mclose type="button">بستن</button></div>', b => {
+        $('.ic-menu', b).onclick = x => { const t = x.target.closest('[data-n]'); if (!t) return; c.icon = t.dataset.n; save(); closeModal(); renderCats(); };
+      });
+      return;
+    }
+    if (ev.target.closest('[data-cdel]')) {
+      const n = D.products.filter(p => p.category === c.id).length;
+      if (n && D.categories.length < 2) { toast('این تنها دسته است و محصول دارد؛ اول دسته دیگری بسازید', true); return; }
+      const others = D.categories.filter(x => x.id !== c.id);
+      if (!n) { ask('دسته «' + c.name + '» حذف شود؟', () => { D.categories.splice(i, 1); save(); renderCats(); }, 'حذف شود'); return; }
+      modal('<h2>حذف «' + e(c.name) + '»</h2><p>' + V.num(n) + ' محصول در این دسته است. به کدام دسته منتقل شوند؟</p><select class="in" id="mvTo">' + others.map(o => '<option value="' + e(o.id) + '">' + e(o.name) + '</option>').join('') + '</select><div class="m-foot"><button class="ventura-button" id="yes" type="button">انتقال و حذف</button><button class="ghost-button" data-mclose type="button">انصراف</button></div>', b => {
+        $('#yes', b).onclick = () => { const to = $('#mvTo', b).value; D.products.forEach(p => { if (p.category === c.id) p.category = to; }); D.categories.splice(i, 1); save(); closeModal(); renderCats(); toast('حذف شد'); };
+      });
+    }
+  });
+
+  /* ================= DISCOUNTS ================= */
+  function renderDiscounts() {
+    $('#dcats').innerHTML = D.categories.map((c, i) => '<div class="d-row" data-ci="' + i + '"><span class="ic-pick" style="width:48px;height:48px">' + V.icon(c.icon) + '</span><b>' + e(c.name) + '</b><div class="in-wrap"><input class="in" data-cd inputmode="numeric" value="' + e(c.discount || 0) + '" aria-label="تخفیف دسته"><span>٪</span></div><span></span><small>' + V.num(D.products.filter(p => p.category === c.id).length) + ' محصول</small></div>').join('');
+    $('#dprods').innerHTML = D.products.map(p => {
+      const d = V.discountOf(p, D), expired = p.discount > 0 && p.discountEnd && p.discountEnd < V.today();
+      return '<div class="d-row" data-id="' + e(p.id) + '"><img src="' + e(p.image || 'images/logo-mark.png') + '" alt=""><div><b style="font-size:14px">' + e(p.name) + '</b><small style="display:block;color:var(--muted)">' + V.price(p.price) + '</small></div>' +
+        '<div class="in-wrap"><input class="in" data-pd="discount" inputmode="numeric" value="' + e(p.discount || 0) + '" aria-label="تخفیف"><span>٪</span></div>' +
+        '<input class="in" type="date" dir="ltr" data-pd="discountEnd" value="' + e(p.discountEnd || '') + '" aria-label="پایان تخفیف">' +
+        '<small class="final" style="color:' + (expired ? '#b3261e' : 'var(--ventura-purple)') + '">' + (expired ? 'تخفیف منقضی شده' : d ? 'قیمت نهایی: ' + V.price(V.finalPrice(p, D)) : 'بدون تخفیف') + '</small></div>';
+    }).join('');
+  }
+  $('#dcats').addEventListener('change', ev => { const r = ev.target.closest('[data-ci]'); if (!r) return; D.categories[+r.dataset.ci].discount = Math.max(0, Math.min(90, toNum(ev.target.value))); save(); renderDiscounts(); toast('ذخیره شد'); });
+  $('#dprods').addEventListener('change', ev => { const r = ev.target.closest('[data-id]'), k = ev.target.dataset.pd; if (!r || !k) return; const p = D.products.find(x => x.id === r.dataset.id); p[k] = k === 'discount' ? Math.max(0, Math.min(90, toNum(ev.target.value))) : ev.target.value; save(); renderDiscounts(); toast('ذخیره شد'); });
+  $('#clearOffs').addEventListener('click', () => ask('تخفیف همه محصولات و دسته‌ها صفر شود؟', () => { D.products.forEach(p => { p.discount = 0; p.discountEnd = ''; }); D.categories.forEach(c => c.discount = 0); save(); renderDiscounts(); toast('همه تخفیف‌ها حذف شد'); }, 'حذف تخفیف‌ها'));
+
+  /* ================= LOOK & SETTINGS ================= */
+  const COLOR_FIELDS = [['deep', 'بنفش اصلی (متن و دکمه)'], ['accent', 'سبز اصلی'], ['green', 'سبز روشن'], ['lilac', 'یاسی روشن'], ['purpleSoft', 'بنفش ملایم'], ['ice', 'پس‌زمینه (سفید یخی)'], ['pastel', 'سبز پاستلی']];
+  const TEXT_FIELDS = [['heroBadge', 'برچسب بالای عنوان'], ['heroTitle', 'عنوان اصلی (بخش اول)'], ['heroHighlight', 'عنوان اصلی (بخش برجسته)'], ['announcement', 'نوار اطلاعیه بالای سایت'], ['heroSubtitle', 'متن زیر عنوان', 1], ['aboutText', 'درباره ما (پایین سایت)', 1]];
+  const CONTACT_FIELDS = [['phone', 'شماره تماس و پشتیبانی', 'ltr'], ['address', 'آدرس / توضیح خرید حضوری'], ['hours', 'ساعت کاری (اختیاری)'], ['instagram', 'آیدی اینستاگرام (اختیاری)', 'ltr'], ['telegram', 'آیدی تلگرام (اختیاری)', 'ltr'], ['siteUrl', 'آدرس سایت (برای سئو) مثل https://ventura.ir', 'ltr']];
+  const SECTIONS = [['offers', 'تخفیف‌های ویژه'], ['howto', 'نحوه خرید و ارسال'], ['request', 'درخواست محصول'], ['faq', 'سؤال‌های پرتکرار']];
+  function renderLook() {
+    const t = D.settings.theme, s = D.settings;
+    $('#themes').innerHTML = Object.keys(V.THEMES).map(n => { const c = V.THEMES[n]; return '<button type="button" class="theme-btn" data-theme="' + e(n) + '"><span class="sw">' + ['deep', 'purpleSoft', 'lilac', 'accent', 'green', 'pastel'].map(k => '<i style="background:' + c[k] + '"></i>').join('') + '</span>' + e(n) + '</button>'; }).join('');
+    $('#colors').innerHTML = COLOR_FIELDS.map(([k, l]) => '<label class="color"><input type="color" data-col="' + k + '" value="' + e(t[k] || '#ffffff') + '"><span>' + l + '<br><code>' + e(t[k] || '') + '</code></span></label>').join('');
+    $('#radius').value = t.radius != null ? t.radius : 20; $('#radV').textContent = V.faDigits($('#radius').value) + 'px';
+    $('#anim').checked = t.animations !== false;
+    $('#secToggles').innerHTML = SECTIONS.map(([k, l]) => '<label class="chk" style="margin-inline-end:16px"><input type="checkbox" data-sec="' + k + '"' + (s.sections[k] !== false ? ' checked' : '') + '> ' + l + '</label>').join('');
+    $('#texts').innerHTML = TEXT_FIELDS.map(([k, l, big]) => '<label class="fld' + (big ? ' full' : '') + '">' + l + (big ? '<textarea class="in" rows="3" data-s="' + k + '">' + e(s[k] || '') + '</textarea>' : '<input class="in" data-s="' + k + '" value="' + e(s[k] || '') + '">') + '</label>').join('');
+    $('#contact').innerHTML = CONTACT_FIELDS.map(([k, l, dir]) => '<label class="fld">' + l + '<input class="in" data-s="' + k + '"' + (dir ? ' dir="ltr"' : '') + ' value="' + e(s[k] || '') + '"></label>').join('');
+  }
+  $('#themes').addEventListener('click', ev => { const b = ev.target.closest('[data-theme]'); if (!b) return; Object.assign(D.settings.theme, V.THEMES[b.dataset.theme]); save(); renderLook(); toast('طرح «' + b.dataset.theme + '» اعمال شد'); });
+  $('#colors').addEventListener('input', ev => { const k = ev.target.dataset.col; if (!k) return; D.settings.theme[k] = ev.target.value; ev.target.nextElementSibling.querySelector('code').textContent = ev.target.value; save(); });
+  $('#radius').addEventListener('input', ev => { D.settings.theme.radius = +ev.target.value; $('#radV').textContent = V.faDigits(ev.target.value) + 'px'; save(); });
+  $('#anim').addEventListener('change', ev => { D.settings.theme.animations = ev.target.checked; save(); });
+  $('#secToggles').addEventListener('change', ev => { const k = ev.target.dataset.sec; if (k) { D.settings.sections[k] = ev.target.checked; save(); } });
+  ['#texts', '#contact'].forEach(sel => $(sel).addEventListener('change', ev => { const k = ev.target.dataset.s; if (!k) return; let v = ev.target.value.trim(); if (k === 'phone') v = V.enDigits(v).replace(/[^\d+]/g, ''); if (k === 'siteUrl') v = v.replace(/\/+$/, ''); D.settings[k] = v; save(); toast('ذخیره شد'); }));
+
+  /* ================= PUBLISH ================= */
+  const siteJs = data => '/* داده‌های سایت بازرگانی ونتورا — این فایل را پنل مدیریت (admin.html) می‌سازد و به‌روز می‌کند. */\nwindow.VENTURA_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
+  const GH = ['ghOwner', 'ghRepo', 'ghBranch', 'ghToken'];
+  GH.forEach(k => { $('#' + k).value = store.get('ventura_' + k) || (k === 'ghBranch' ? 'main' : ''); $('#' + k).addEventListener('change', ev => store.set('ventura_' + k, ev.target.value.trim())); });
+  const log = (m, cls) => { const l = $('#log'); l.innerHTML += '\n<span class="' + (cls || '') + '">' + e(m) + '</span>'; l.scrollTop = l.scrollHeight; };
+  const cfg = () => ({ owner: $('#ghOwner').value.trim(), repo: $('#ghRepo').value.trim(), branch: $('#ghBranch').value.trim() || 'main', token: $('#ghToken').value.trim() });
+  const b64 = str => { const by = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < by.length; i += 0x8000) bin += String.fromCharCode.apply(null, by.subarray(i, i + 0x8000)); return btoa(bin); };
+  const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
+  const api = async (c, path, opt) => {
+    const r = await fetch('https://api.github.com/repos/' + encodeURIComponent(c.owner) + '/' + encodeURIComponent(c.repo) + path, Object.assign({ headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' } }, opt || {}));
+    if (r.status === 404) return null;
+    if (!r.ok) { let m = r.status + ''; try { m += ' ' + (await r.json()).message; } catch (x) { } throw new Error(m); }
+    return r.json();
+  };
+  const getFile = (c, path) => api(c, '/contents/' + path + '?ref=' + encodeURIComponent(c.branch) + '&t=' + Date.now());
+  const putFile = async (c, path, contentB64, msg) => { const cur = await getFile(c, path); return api(c, '/contents/' + path, { method: 'PUT', body: JSON.stringify({ message: msg, content: contentB64, branch: c.branch, sha: cur ? cur.sha : undefined }) }); };
+  $('#testBtn').addEventListener('click', async () => {
+    const c = cfg(); $('#log').textContent = 'در حال بررسی اتصال…';
+    if (!c.owner || !c.repo || !c.token) { log('همه فیلدها را پر کنید.', 'err'); return; }
+    try { const r = await api(c, ''); if (!r) throw new Error('مخزن پیدا نشد'); log('اتصال برقرار است: ' + r.full_name + (r.permissions && r.permissions.push ? ' (اجازه نوشتن دارد)' : ' — اجازه نوشتن ندارد!'), r.permissions && r.permissions.push ? 'ok' : 'err'); }
+    catch (x) { log('خطا: ' + x.message + ' — اگر از داخل پیش‌نمایش Claude باز کرده‌اید، این کار فقط روی سایت اصلی کار می‌کند.', 'err'); }
+  });
+  $('#publishBtn').addEventListener('click', async () => {
+    const c = cfg(); $('#log').textContent = 'شروع انتشار…';
+    if (!c.owner || !c.repo || !c.token) { log('اطلاعات گیت‌هاب را کامل کنید.', 'err'); return; }
+    const btn = $('#publishBtn'); btn.disabled = true;
+    try {
+      const data = clone(D); const msg = 'به‌روزرسانی سایت از پنل مدیریت — ' + V.today();
+      for (const p of data.products) {
+        if (String(p.image || '').startsWith('data:')) {
+          const m = p.image.match(/^data:image\/(\w+);base64,(.*)$/); const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
+          const path = 'images/products/' + p.id + '-' + Date.now().toString(36) + '.' + ext;
+          log('آپلود عکس «' + p.name + '»…'); await putFile(c, path, m[2], msg); p.image = path;
+          const orig = D.products.find(x => x.id === p.id); if (orig) orig.image = path;
+        }
+      }
+      data.updated = V.today();
+      log('ذخیره محصولات و تنظیمات…'); await putFile(c, 'data/site.js', b64(siteJs(data)), msg);
+      log('به‌روزرسانی سئو صفحه اصلی…');
+      const idx = await getFile(c, 'index.html');
+      if (idx) { let html = V.prerender(unb64(idx.content), data); if (data.settings.siteUrl) html = html.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + data.settings.siteUrl + '/">').replace(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="' + data.settings.siteUrl + '/images/og-image.jpg">'); await putFile(c, 'index.html', b64(html), msg); }
+      const sm = V.sitemap(data);
+      if (sm) { log('به‌روزرسانی sitemap.xml…'); await putFile(c, 'sitemap.xml', b64(sm), msg); await putFile(c, 'robots.txt', b64('User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: ' + data.settings.siteUrl + '/sitemap.xml\n'), msg); }
+      Object.assign(PUBLISHED, clone(D)); const s = JSON.stringify(D); store.set('ventura_published_sig', s.length + ':' + hash(s)); save();
+      log('✓ منتشر شد! تا چند دقیقه دیگر روی سایت دیده می‌شود.', 'ok'); toast('منتشر شد');
+    } catch (x) { log('خطا: ' + x.message, 'err'); log('اگر از داخل پیش‌نمایش Claude باز کرده‌اید، انتشار فقط روی سایت اصلی کار می‌کند.', 'err'); }
+    btn.disabled = false;
+  });
+  const download = (name, text, type) => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); } catch (x) { toast('دانلود ممکن نشد؛ از دکمه کپی استفاده کنید', true); } };
+  $('#dlSite').addEventListener('click', () => download('site.js', siteJs(D), 'text/javascript'));
+  $('#copySite').addEventListener('click', async () => { try { await navigator.clipboard.writeText(siteJs(D)); toast('کپی شد'); } catch (x) { toast('کپی ممکن نشد', true); } });
+  $('#dlBackup').addEventListener('click', () => download('ventura-backup-' + V.today() + '.json', JSON.stringify(D, null, 2), 'application/json'));
+  $('#impBackup').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!d.products || !d.categories) throw 0; D = d; D.settings = D.settings || {}; D.settings.theme = D.settings.theme || {}; D.settings.sections = D.settings.sections || {}; save(); render(); toast('پشتیبان بازگردانی شد'); } catch (x) { toast('فایل پشتیبان معتبر نیست', true); } }; r.readAsText(f); ev.target.value = ''; });
+  $('#resetDraft').addEventListener('click', () => ask('همه تغییراتی که منتشر نشده‌اند دور ریخته شود؟', () => { D = clone(PUBLISHED); store.del('ventura_draft'); save(); render(); toast('به نسخه منتشرشده برگشت'); }, 'دور ریخته شود'));
+
+  /* ---------- render ---------- */
+  function render(t) {
+    t = t || ($('.tab.active') || {}).dataset.tab;
+    if (t === 'products') renderProducts(); else if (t === 'cats') renderCats(); else if (t === 'discounts') renderDiscounts(); else if (t === 'look') renderLook();
+  }
+  save(); render('products');
+}
+</script>
+</body>
+</html>
