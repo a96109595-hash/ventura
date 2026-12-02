@@ -38,7 +38,7 @@
   const ann = S.announcement || $('#announceText').textContent;
   $('#announceTrack').innerHTML = ('<span>' + V.esc(ann) + '</span>').repeat(4);
   const sec = S.sections || {};
-  ['offers', 'howto', 'request', 'faq'].forEach(k => {
+  ['offers', 'howto', 'about', 'request', 'faq'].forEach(k => {
     if (sec[k] === false) { const el = $('#' + k); if (el) el.remove(); $$('[data-sec="' + k + '"]').forEach(a => a.remove()); }
   });
 
