@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" href="images/favicon.png">
 <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="preload" href="fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261202c">
+<link rel="stylesheet" href="css/style.css?v=20261202d">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Store","name":"بازرگانی ونتورا","alternateName":"Ventura Trading Co.","telephone":"+989913557031","url":"https://a96109595-hash.github.io/ventura/","image":"https://a96109595-hash.github.io/ventura/images/logo.png","logo":"https://a96109595-hash.github.io/ventura/images/logo.png","address":{"@type":"PostalAddress","addressLocality":"اصفهان","addressRegion":"اصفهان","addressCountry":"IR"},"areaServed":"IR","paymentAccepted":"هماهنگی تلفنی","slogan":"Smart Choice, Better Experience","description":"فروش لوازم فصلی و اضطراری خانه: هیتر برقی، پروژکتور، موتور برق خانگی، مودم سیمکارتی و یو‌پی‌اس"}
 </script>
@@ -54,6 +54,7 @@
     </a>
     <nav class="main-nav" id="mainNav" aria-label="منوی اصلی">
       <a href="#about" data-sec="about">درباره ما</a>
+      <a href="#partner" data-sec="partner">همکاری عمده</a>
       <a href="#categories">دسته‌بندی‌ها</a>
       <a href="#products">محصولات</a>
       <a href="#offers" data-sec="offers">تخفیف‌ها</a>
@@ -69,6 +70,7 @@
   </div>
   <nav class="quick-nav" aria-label="دسترسی سریع">
     <a href="#about" data-sec="about">درباره ما</a>
+    <a href="#partner" data-sec="partner">همکاری عمده</a>
     <a href="#categories">دسته‌بندی‌ها</a>
     <a href="#products">محصولات</a>
     <a href="#offers" data-sec="offers">تخفیف‌ها</a>
@@ -225,6 +227,60 @@
   </div>
 </section>
 
+<!-- Partnership / wholesale -->
+<section class="section" id="partner">
+  <div class="wrap">
+    <div class="partner-box">
+      <div class="partner-head">
+        <div class="partner-intro">
+          <span class="hero-badge reveal">همکاری و فروش عمده</span>
+          <h2 class="reveal" style="--delay:.06s">همکاری با بازرگانی ونتورا <span class="hearts" aria-hidden="true">💜💚</span></h2>
+          <p class="partner-lead reveal" style="--delay:.1s">فرصتی برای یک همکاری <span class="ventura-highlight">هوشمندانه و سودآور!</span></p>
+          <p class="reveal" style="--delay:.14s">بازرگانی ونتورا آماده همکاری با فروشگاه‌ها، آنلاین‌شاپ‌ها، کسب‌وکارها و خریداران عمده است.</p>
+          <div class="terms reveal" style="--delay:.18s">
+            <div class="terms-badge"><b>۵+</b><small>عدد</small></div>
+            <div>
+              <h3>شرایط دریافت قیمت همکاری</h3>
+              <ul>
+                <li><span data-icon="check"></span>خرید ۵ عدد محصول یا بیشتر</li>
+                <li><span data-icon="check"></span>دریافت قیمت ویژه همکاری</li>
+                <li><span data-icon="check"></span>مناسب فروشندگان، همکاران و صاحبان کسب‌وکار</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="partner-visual reveal" aria-hidden="true">
+          <div class="partner-img"><img src="images/partner.webp" alt="" width="1000" height="563" loading="lazy"></div>
+          <span class="about-chip c2"><span data-icon="percent"></span>قیمت ویژه همکار</span>
+        </div>
+      </div>
+
+      <form class="partner-form reveal" id="partnerForm" novalidate>
+        <div class="pf-head">
+          <span class="pf-ic" data-icon="chat"></span>
+          <div><h3>درخواست همکاری</h3><p>برای دریافت لیست قیمت همکاری و شروع همکاری با ونتورا، لطفاً مشخصات زیر را برای ما ارسال کنید:</p></div>
+        </div>
+        <div class="pf-grid">
+          <label><span>۱. نام و نام خانوادگی <b class="req">*</b></span><input name="name" autocomplete="name" required maxlength="80"></label>
+          <label><span>۲. شماره تماس <b class="req">*</b></span><input name="phone" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="۰۹۱۲…" dir="ltr"></label>
+          <label><span>۳. شهر محل فعالیت <b class="req">*</b></span><input name="city" required maxlength="60"></label>
+          <label><span>۴. نام فروشگاه یا صفحه اینستاگرام <small>(در صورت وجود)</small></span><input name="store" maxlength="100" placeholder="مثلاً @mystore"></label>
+          <label><span>۵. زمینه فعالیت <b class="req">*</b></span><input name="field" required maxlength="100" list="fieldList" placeholder="مثلاً فروشگاه لوازم برقی"><datalist id="fieldList"><option value="فروشگاه حضوری"><option value="آنلاین‌شاپ / سایت"><option value="پیج اینستاگرام"><option value="شرکت / سازمان"><option value="عمده‌فروش / پخش"></datalist></label>
+          <label><span>۶. تعداد تقریبی سفارش موردنظر <b class="req">*</b></span><input name="qty" required maxlength="60" placeholder="مثلاً ۲۰ عدد هیتر"></label>
+          <label class="hp" aria-hidden="true">website<input name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <div class="pf-foot">
+          <button class="ventura-button big" type="submit" id="pfBtn"><span data-icon="check"></span> ثبت درخواست همکاری</button>
+          <p class="pf-note">پس از بررسی اطلاعات، شرایط و قیمت همکاری به شما اعلام خواهد شد.</p>
+        </div>
+        <div class="pf-msg" id="pfMsg" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="partner-sign"><b>VENTURA | ونتورا</b><span>انتخاب هوشمندانه، تجربه‌ای متفاوت.</span></div>
+    </div>
+  </div>
+</section>
+
 <!-- Request product -->
 <section class="section" id="request">
   <div class="wrap">
@@ -267,7 +323,7 @@
       <a href="#top" class="ventura-logo"><img src="images/logo-mark.png" alt="بازرگانی ونتورا" width="56" height="56"><span class="logo-text"><b>بازرگانی ونتورا</b><small>Ventura Trading Co.</small></span></a>
       <p id="aboutText">بازرگانی ونتورا فروشگاه تخصصی لوازم جانبی فصلی و تجهیزات اضطراری خانه است.</p>
     </div>
-    <div class="foot-col"><h3>دسترسی سریع</h3><a href="#about">درباره ما</a><a href="#categories">دسته‌بندی‌ها</a><a href="#products">محصولات</a><a href="#howto">نحوه خرید و ارسال</a><a href="#request">درخواست محصول</a></div>
+    <div class="foot-col"><h3>دسترسی سریع</h3><a href="#about">درباره ما</a><a href="#partner">همکاری و فروش عمده</a><a href="#categories">دسته‌بندی‌ها</a><a href="#products">محصولات</a><a href="#howto">نحوه خرید و ارسال</a><a href="#request">درخواست محصول</a></div>
     <div class="foot-col"><h3>تماس و پشتیبانی</h3>
       <a href="tel:09913557031" data-tel class="foot-phone"><span data-icon="phone"></span><span data-phone>۰۹۹۱۳۵۵۷۰۳۱</span></a>
       <p><span data-icon="pin"></span><span data-address>اصفهان</span></p>
@@ -299,13 +355,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/core.js?v=20261202c"></script>
+<script src="js/core.js?v=20261202d"></script>
 <script>
   /* load data with cache-busting so updates show up quickly */
   (function () {
     var s = document.createElement('script');
     s.src = 'data/site.js?v=' + Math.floor(Date.now() / 60000);
-    s.onload = s.onerror = function () { var a = document.createElement('script'); a.src = 'js/app.js?v=20261202c'; document.body.appendChild(a); };
+    s.onload = s.onerror = function () { var a = document.createElement('script'); a.src = 'js/app.js?v=20261202d'; document.body.appendChild(a); };
     document.body.appendChild(s);
   })();
 </script>

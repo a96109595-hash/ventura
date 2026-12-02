@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>پنل مدیریت ونتورا</title>
 <link rel="icon" type="image/png" href="images/favicon.png">
-<link rel="stylesheet" href="css/style.css?v=20261202c">
+<link rel="stylesheet" href="css/style.css?v=20261202d">
 <style>
   body { background: #f6f1f8; }
   .bg-blobs { display: none; }
@@ -90,6 +90,19 @@
   .stat div { flex: 1 1 140px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; }
   .stat b { display: block; font-size: 24px; color: var(--ventura-purple); }
   .stat small { color: var(--muted); }
+  .tab-count { font-style: normal; background: var(--ventura-green); color: var(--ink); border-radius: 99px; padding: 0 8px; font-size: 12px; }
+  .r-card { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) 190px; gap: 10px 16px; align-items: center; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--ice); }
+  .r-card.st-new { border-color: var(--ventura-green); background: color-mix(in srgb, var(--pastel) 60%, #fff); box-shadow: inset -4px 0 0 var(--ventura-green); }
+  .r-card b { display: block; font-size: 16px; color: var(--ventura-purple); }
+  .r-card small { color: var(--muted); font-size: 13px; display: block; line-height: 1.7; }
+  .r-card .r-phone { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--ink); text-decoration: none; direction: ltr; }
+  .r-card .r-phone:hover { color: var(--ventura-purple); }
+  .r-kv { font-size: 14px; line-height: 1.8; }
+  .r-kv span { color: var(--muted); }
+  .r-side { display: flex; flex-direction: column; gap: 6px; }
+  .r-side .acts { justify-content: flex-end; }
+  .badge-st { display: inline-block; padding: 1px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--ventura-green); color: var(--ink); }
+  @media (max-width: 900px) { .r-card { grid-template-columns: minmax(0, 1fr); } }
   .d-row { display: grid; grid-template-columns: 48px minmax(0, 2fr) 110px 170px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--ice); }
   .d-row img { width: 48px; height: 48px; object-fit: contain; border-radius: 10px; background: var(--pastel); }
   @media (max-width: 900px) {
@@ -129,6 +142,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="products" type="button"><span data-icon="box"></span> محصولات</button>
     <button class="tab" data-tab="cats" type="button"><span data-icon="grid"></span> دسته‌بندی‌ها</button>
+    <button class="tab" data-tab="partners" type="button"><span data-icon="chat"></span> درخواست‌های همکاری <i class="tab-count" id="pCount" hidden></i></button>
     <button class="tab" data-tab="discounts" type="button"><span data-icon="percent"></span> تخفیف‌ها</button>
     <button class="tab" data-tab="look" type="button"><span data-icon="palette"></span> ظاهر و تنظیمات</button>
     <button class="tab" data-tab="publish" type="button"><span data-icon="upload"></span> انتشار و پشتیبان</button>
@@ -162,6 +176,34 @@
       <div class="bar"><div style="flex:1"><h2>دسته‌بندی‌ها</h2><p class="hint" style="margin:0">هر تعداد دسته که بخواهید اضافه کنید. ترتیب نمایش با فلش‌ها عوض می‌شود. روی آیکن بزنید تا عوضش کنید.</p></div>
         <button class="ventura-button" type="button" id="addCat"><span data-icon="plus"></span> دسته جدید</button></div>
       <div class="row-list" id="clist"></div>
+    </div>
+  </section>
+
+  <!-- PARTNERS -->
+  <section class="panel" id="tab-partners">
+    <div class="stat" id="pStats"></div>
+    <div class="box">
+      <div class="bar">
+        <div style="flex:1"><h2>درخواست‌های همکاری و فروش عمده</h2><p class="hint" style="margin:0">هر کسی فرم «همکاری با بازرگانی ونتورا» را در سایت پر کند، اینجا دیده می‌شود. روی شماره بزنید تا تماس بگیرید.</p></div>
+        <button class="ventura-button" type="button" id="pLoad"><span data-icon="download"></span> به‌روزرسانی لیست</button>
+      </div>
+      <div class="bar">
+        <label class="search"><span data-icon="search"></span><input id="pSearch" type="search" placeholder="جستجوی نام، شماره، شهر یا فروشگاه"></label>
+        <select id="pStatus" class="in" style="width:auto"><option value="all">همه وضعیت‌ها</option></select>
+        <button class="ghost-button" type="button" id="pCsv"><span data-icon="download"></span> خروجی اکسل (CSV)</button>
+      </div>
+      <div class="row-list" id="pList"><div class="empty-st">برای دیدن درخواست‌ها «به‌روزرسانی لیست» را بزنید.</div></div>
+    </div>
+    <div class="box">
+      <details id="pSetup">
+        <summary style="cursor:pointer;font-weight:800;color:var(--ventura-purple)">تنظیمات اتصال فرم همکاری</summary>
+        <p class="hint" style="margin-top:10px">درخواست‌ها در یک «گوگل شیت» در حساب گوگل شما ذخیره می‌شوند. آدرس زیر در سایت قرار می‌گیرد (بعد از تغییر، منتشر کنید). کلید مدیریت فقط روی همین مرورگر ذخیره می‌شود و نباید جایی منتشر شود.</p>
+        <div class="grid2">
+          <label class="fld">آدرس ذخیره‌سازی (Web App URL)<input class="in" id="pEndpoint" dir="ltr" placeholder="https://script.google.com/macros/s/…/exec"></label>
+          <label class="fld">کلید مدیریت<input class="in" id="pKey" dir="ltr" type="password" placeholder="کلید محرمانه"></label>
+        </div>
+        <p class="note warn" style="margin-top:12px">اگر لیست بارگذاری نشد، فیلترشکن را روشن کنید؛ سرویس‌های گوگل از داخل ایران گاهی بدون فیلترشکن باز نمی‌شوند. مشتری‌ها اگر نتوانند فرم را ثبت کنند، سایت خودکار به آن‌ها گزینه «ارسال با پیامک» به شماره شما را می‌دهد.</p>
+      </details>
     </div>
   </section>
 
@@ -245,7 +287,7 @@
 <div class="modal" id="mod" hidden role="dialog" aria-modal="true"><div class="modal-backdrop" data-mclose></div><div class="m-card" id="modBody"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/core.js?v=20261202c"></script>
+<script src="js/core.js?v=20261202d"></script>
 <script src="data/site.js"></script>
 <script>
 {
@@ -436,7 +478,7 @@
   const COLOR_FIELDS = [['deep', 'بنفش اصلی (متن و دکمه)'], ['accent', 'سبز اصلی'], ['green', 'سبز روشن'], ['lilac', 'یاسی روشن'], ['purpleSoft', 'بنفش ملایم'], ['ice', 'پس‌زمینه (سفید یخی)'], ['pastel', 'سبز پاستلی']];
   const TEXT_FIELDS = [['heroBadge', 'برچسب بالای عنوان'], ['heroTitle', 'عنوان اصلی (بخش اول)'], ['heroHighlight', 'عنوان اصلی (بخش برجسته)'], ['announcement', 'نوار اطلاعیه بالای سایت'], ['heroSubtitle', 'متن زیر عنوان', 1], ['aboutText', 'درباره ما (پایین سایت)', 1]];
   const CONTACT_FIELDS = [['phone', 'شماره تماس و پشتیبانی', 'ltr'], ['address', 'آدرس / توضیح خرید حضوری'], ['hours', 'ساعت کاری (اختیاری)'], ['instagram', 'آیدی اینستاگرام (اختیاری)', 'ltr'], ['telegram', 'آیدی تلگرام (اختیاری)', 'ltr'], ['siteUrl', 'آدرس سایت (برای سئو) مثل https://ventura.ir', 'ltr']];
-  const SECTIONS = [['offers', 'تخفیف‌های ویژه'], ['howto', 'نحوه خرید و ارسال'], ['about', 'درباره ما'], ['request', 'درخواست محصول'], ['faq', 'سؤال‌های پرتکرار']];
+  const SECTIONS = [['offers', 'تخفیف‌های ویژه'], ['howto', 'نحوه خرید و ارسال'], ['about', 'درباره ما'], ['partner', 'همکاری عمده'], ['request', 'درخواست محصول'], ['faq', 'سؤال‌های پرتکرار']];
   function renderLook() {
     const t = D.settings.theme, s = D.settings;
     $('#themes').innerHTML = Object.keys(V.THEMES).map(n => { const c = V.THEMES[n]; return '<button type="button" class="theme-btn" data-theme="' + e(n) + '"><span class="sw">' + ['deep', 'purpleSoft', 'lilac', 'accent', 'green', 'pastel'].map(k => '<i style="background:' + c[k] + '"></i>').join('') + '</span>' + e(n) + '</button>'; }).join('');
@@ -509,10 +551,77 @@
   $('#impBackup').addEventListener('change', ev => { const f = ev.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { try { const d = JSON.parse(r.result); if (!d.products || !d.categories) throw 0; D = d; D.settings = D.settings || {}; D.settings.theme = D.settings.theme || {}; D.settings.sections = D.settings.sections || {}; save(); render(); toast('پشتیبان بازگردانی شد'); } catch (x) { toast('فایل پشتیبان معتبر نیست', true); } }; r.readAsText(f); ev.target.value = ''; });
   $('#resetDraft').addEventListener('click', () => ask('همه تغییراتی که منتشر نشده‌اند دور ریخته شود؟', () => { D = clone(PUBLISHED); store.del('ventura_draft'); save(); render(); toast('به نسخه منتشرشده برگشت'); }, 'دور ریخته شود'));
 
+  /* ================= PARTNER REQUESTS ================= */
+  const STATUSES = ['جدید', 'تماس گرفته شد', 'همکار شد', 'رد شد'];
+  $('#pStatus').innerHTML += STATUSES.map(x => '<option>' + x + '</option>').join('');
+  $('#pEndpoint').value = D.settings.partnerEndpoint || '';
+  $('#pKey').value = store.get('ventura_partner_key') || '';
+  $('#pEndpoint').addEventListener('change', ev => { D.settings.partnerEndpoint = ev.target.value.trim(); save(); toast('ذخیره شد؛ برای فعال شدن روی سایت، منتشر کنید'); });
+  $('#pKey').addEventListener('change', ev => { store.set('ventura_partner_key', ev.target.value.trim()); toast('کلید ذخیره شد'); });
+  let REQ = [], reqLoaded = false;
+  const pf2 = { q: '', st: 'all' };
+  const pApi = async params => {
+    const ep = $('#pEndpoint').value.trim(), key = $('#pKey').value.trim();
+    if (!ep || !key) throw new Error('setup');
+    const r = await fetch(ep + '?' + new URLSearchParams(Object.assign({ key }, params)), { cache: 'no-store' });
+    const j = await r.json(); if (!j.ok) throw new Error(j.error || 'error'); return j;
+  };
+  const faDate = d => { try { return new Date(d).toLocaleString('fa-IR', { dateStyle: 'medium', timeStyle: 'short' }); } catch (x) { return d; } };
+  function renderReq() {
+    const newN = REQ.filter(r => (r.status || 'جدید') === 'جدید').length;
+    $('#pCount').hidden = !newN; $('#pCount').textContent = V.num(newN);
+    $('#pStats').innerHTML = '<div><b>' + V.num(REQ.length) + '</b><small>کل درخواست‌ها</small></div><div><b>' + V.num(newN) + '</b><small>درخواست جدید</small></div><div><b>' + V.num(REQ.filter(r => r.status === 'همکار شد').length) + '</b><small>همکار شده</small></div>';
+    if (!reqLoaded) return;
+    const q = V.enDigits(pf2.q).trim().toLowerCase();
+    const list = REQ.filter(r => (pf2.st === 'all' || (r.status || 'جدید') === pf2.st) && (!q || [r.name, r.phone, r.city, r.store, r.field].join(' ').toLowerCase().includes(q)));
+    $('#pList').innerHTML = list.length ? list.map(r => {
+      const st = r.status || 'جدید';
+      const insta = /^@?[A-Za-z0-9._]{3,30}$/.test(r.store || '') && /@|insta/i.test(r.store || '') ? 'https://instagram.com/' + String(r.store).replace(/^@/, '') : '';
+      return '<div class="r-card' + (st === 'جدید' ? ' st-new' : '') + '" data-id="' + e(r.id) + '">' +
+        '<div><b>' + e(r.name) + (st === 'جدید' ? ' <span class="badge-st">جدید</span>' : '') + '</b><a class="r-phone" href="tel:' + e(r.phone) + '">' + V.icon('phone') + e(V.faDigits(r.phone)) + '</a><small>' + e(faDate(r.date)) + '</small></div>' +
+        '<div class="r-kv"><span>شهر: </span>' + e(r.city) + '<br><span>فروشگاه/پیج: </span>' + (insta ? '<a href="' + e(insta) + '" target="_blank" rel="noopener">' + e(r.store) + '</a>' : e(r.store || '—')) + '</div>' +
+        '<div class="r-kv"><span>زمینه فعالیت: </span>' + e(r.field) + '<br><span>تعداد سفارش: </span>' + e(r.qty) + '</div>' +
+        '<div class="r-side"><select class="in" data-st aria-label="وضعیت">' + STATUSES.map(x => '<option' + (x === st ? ' selected' : '') + '>' + x + '</option>').join('') + '</select>' +
+        '<div class="acts"><button class="sbtn" type="button" data-copy title="کپی اطلاعات">' + V.icon('edit') + '</button><button class="sbtn danger" type="button" data-rdel title="حذف">' + V.icon('trash') + '</button></div></div></div>';
+    }).join('') : '<div class="empty-st">' + (REQ.length ? 'موردی با این فیلتر نیست.' : 'هنوز درخواست همکاری ثبت نشده است.') + '</div>';
+  }
+  async function loadReq() {
+    $('#pList').innerHTML = '<div class="empty-st">در حال بارگذاری…</div>';
+    try { const j = await pApi({ action: 'list' }); REQ = (j.rows || []).sort((a, b) => String(b.date).localeCompare(String(a.date))); reqLoaded = true; renderReq(); }
+    catch (x) {
+      reqLoaded = false;
+      $('#pList').innerHTML = '<div class="empty-st">' + (x.message === 'setup' ? 'اول «تنظیمات اتصال فرم همکاری» پایین همین صفحه را کامل کنید.' : x.message === 'key' ? 'کلید مدیریت اشتباه است.' : 'لیست بارگذاری نشد. فیلترشکن را روشن کنید و دوباره «به‌روزرسانی لیست» را بزنید.') + '</div>';
+      if (x.message === 'setup') $('#pSetup').open = true;
+    }
+  }
+  $('#pLoad').addEventListener('click', loadReq);
+  $('#pSearch').addEventListener('input', ev => { pf2.q = ev.target.value; renderReq(); });
+  $('#pStatus').addEventListener('change', ev => { pf2.st = ev.target.value; renderReq(); });
+  $('#pList').addEventListener('change', async ev => {
+    if (!ev.target.matches('[data-st]')) return;
+    const id = ev.target.closest('[data-id]').dataset.id, r = REQ.find(x => String(x.id) === id), old = r.status;
+    r.status = ev.target.value; renderReq();
+    try { await pApi({ action: 'status', id, status: r.status }); toast('وضعیت ذخیره شد'); } catch (x) { r.status = old; renderReq(); toast('ذخیره نشد؛ اتصال را بررسی کنید', true); }
+  });
+  $('#pList').addEventListener('click', ev => {
+    const card = ev.target.closest('[data-id]'); if (!card) return; const id = card.dataset.id, r = REQ.find(x => String(x.id) === id);
+    if (ev.target.closest('[data-copy]')) { const t = ['نام: ' + r.name, 'تماس: ' + r.phone, 'شهر: ' + r.city, 'فروشگاه/پیج: ' + (r.store || '-'), 'زمینه: ' + r.field, 'تعداد: ' + r.qty].join('\n'); navigator.clipboard.writeText(t).then(() => toast('کپی شد'), () => toast('کپی ممکن نشد', true)); }
+    if (ev.target.closest('[data-rdel]')) ask('درخواست «' + r.name + '» حذف شود؟ این کار قابل بازگشت نیست.', async () => {
+      try { await pApi({ action: 'delete', id }); REQ = REQ.filter(x => String(x.id) !== id); renderReq(); toast('حذف شد'); } catch (x) { toast('حذف نشد؛ اتصال را بررسی کنید', true); }
+    }, 'حذف شود');
+  });
+  $('#pCsv').addEventListener('click', () => {
+    if (!REQ.length) { toast('اول لیست را بارگذاری کنید', true); return; }
+    const cols = [['date', 'تاریخ'], ['name', 'نام'], ['phone', 'تماس'], ['city', 'شهر'], ['store', 'فروشگاه/اینستاگرام'], ['field', 'زمینه فعالیت'], ['qty', 'تعداد سفارش'], ['status', 'وضعیت']];
+    const q = x => '"' + String(x == null ? '' : x).replace(/"/g, '""') + '"';
+    const csv = '\ufeff' + cols.map(c => q(c[1])).join(',') + '\n' + REQ.map(r => cols.map(c => q(c[0] === 'date' ? faDate(r.date) : c[0] === 'phone' ? '\u200e' + r.phone : r[c[0]])).join(',')).join('\n');
+    download('ventura-partners-' + V.today() + '.csv', csv, 'text/csv;charset=utf-8');
+  });
+
   /* ---------- render ---------- */
   function render(t) {
     t = t || ($('.tab.active') || {}).dataset.tab;
-    if (t === 'products') renderProducts(); else if (t === 'cats') renderCats(); else if (t === 'discounts') renderDiscounts(); else if (t === 'look') renderLook();
+    if (t === 'partners') { if (!reqLoaded && $('#pEndpoint').value && $('#pKey').value) loadReq(); else renderReq(); } else if (t === 'products') renderProducts(); else if (t === 'cats') renderCats(); else if (t === 'discounts') renderDiscounts(); else if (t === 'look') renderLook();
   }
   save(); render('products');
 }
