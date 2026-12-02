@@ -134,8 +134,12 @@
   const header = $('.site-header');
   addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 10), { passive: true });
   const nav = $('#mainNav'), mb = $('#menuBtn');
-  mb.addEventListener('click', () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); mb.innerHTML = V.icon(o ? 'close' : 'menu'); });
-  nav.addEventListener('click', e => { if (e.target.closest('a')) { nav.classList.remove('open'); mb.innerHTML = V.icon('menu'); mb.setAttribute('aria-expanded', false); } });
+  const dim = $('#navDim');
+  const setMenu = o => { nav.classList.toggle('open', o); dim && dim.classList.toggle('show', o); mb.setAttribute('aria-expanded', o); mb.innerHTML = V.icon(o ? 'close' : 'menu'); };
+  mb.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  nav.addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
+  dim && dim.addEventListener('click', () => setMenu(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) setMenu(false); });
 
   /* ---------- Toast ---------- */
   let tt; const toast = msg => { const t = $('#toast'); t.innerHTML = V.icon('check') + V.esc(msg); t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2200); };
