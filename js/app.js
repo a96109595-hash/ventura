@@ -38,7 +38,7 @@
   const ann = S.announcement || $('#announceText').textContent;
   $('#announceTrack').innerHTML = ('<span>' + V.esc(ann) + '</span>').repeat(4);
   const sec = S.sections || {};
-  ['offers', 'howto', 'about', 'request', 'faq'].forEach(k => {
+  ['offers', 'howto', 'about', 'partner', 'request', 'faq'].forEach(k => {
     if (sec[k] === false) { const el = $('#' + k); if (el) el.remove(); $$('[data-sec="' + k + '"]').forEach(a => a.remove()); }
   });
 
@@ -224,6 +224,48 @@
     const link = e.target.closest('.card-link');
     if (link) { e.preventDefault(); const id = link.closest('[data-id]').dataset.id; history.pushState(null, '', '#p-' + id); openProduct(id); }
   });
+
+  /* ---------- Partnership request form ---------- */
+  const pform = $('#partnerForm');
+  if (pform) {
+    const ENDPOINT = (S.partnerEndpoint || '').trim();
+    const pmsg = $('#pfMsg');
+    const showMsg = (cls, html) => { pmsg.className = 'pf-msg ' + cls; pmsg.innerHTML = html; pmsg.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
+    const LABELS = { name: 'نام', phone: 'تماس', city: 'شهر', store: 'فروشگاه/اینستاگرام', field: 'زمینه فعالیت', qty: 'تعداد سفارش' };
+    const smsBody = v => 'درخواست همکاری از سایت ' + (S.siteName || 'ونتورا') + ':\n' + Object.keys(LABELS).filter(k => v[k]).map(k => LABELS[k] + ': ' + v[k]).join('\n');
+    const fallback = (v, why) => showMsg('warn', V.esc(why) + '<br>لطفاً درخواست را با پیامک بفرستید یا تماس بگیرید:<br>' +
+      '<a class="ventura-button" href="' + smsLink(smsBody(v)) + '">' + V.icon('sms') + 'ارسال درخواست با پیامک</a>' +
+      '<a class="ghost-button" href="tel:' + PHONE + '">' + V.icon('phone') + V.phoneFa(PHONE) + '</a>');
+    pform.addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = pform, v = {};
+      let firstBad = null;
+      ['name', 'phone', 'city', 'store', 'field', 'qty'].forEach(k => {
+        const el = f.elements[k]; v[k] = el.value.trim(); el.classList.remove('bad');
+        if (el.required && !v[k] && !firstBad) firstBad = el;
+        if (el.required && !v[k]) el.classList.add('bad');
+      });
+      const ph = V.enDigits(v.phone).replace(/[^\d+]/g, '');
+      if (!firstBad && ph.replace(/\D/g, '').length < 8) { f.phone.classList.add('bad'); firstBad = f.phone; }
+      if (firstBad) { showMsg('err', 'لطفاً فیلدهای ستاره‌دار را کامل و درست پر کنید.'); firstBad.focus(); return; }
+      v.phone = ph;
+      if (f.elements.website.value) return; // spam bot
+      if (!ENDPOINT) { fallback(v, 'فرم آنلاین هنوز فعال نشده است.'); return; }
+      const btn = $('#pfBtn'); btn.disabled = true; btn.innerHTML = 'در حال ثبت…';
+      const body = new URLSearchParams(Object.assign({ action: 'add', page: location.href }, v));
+      let ok = false;
+      try {
+        const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 15000);
+        await fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body, signal: ctrl.signal });
+        clearTimeout(t); ok = true;
+      } catch (x) { ok = false; }
+      btn.disabled = false; btn.innerHTML = V.icon('check') + ' ثبت درخواست همکاری';
+      if (ok) {
+        showMsg('ok', '<b>درخواست شما با موفقیت ثبت شد 💜💚</b><br>' + V.esc(v.name) + ' عزیز، پس از بررسی اطلاعات، شرایط و قیمت همکاری با شماره ' + V.esc(V.faDigits(v.phone)) + ' به شما اعلام خواهد شد. برای پیگیری سریع‌تر می‌توانید با <a href="tel:' + PHONE + '">' + V.phoneFa(PHONE) + '</a> تماس بگیرید.');
+        f.reset();
+      } else fallback(v, 'ارتباط با سرور ثبت درخواست برقرار نشد (ممکن است اینترنت یا فیلترینگ باعث آن باشد).');
+    });
+  }
 
   /* ---------- Product request form → SMS ---------- */
   $('#reqForm') && $('#reqForm').addEventListener('submit', e => {
