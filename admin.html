@@ -436,7 +436,7 @@
   const COLOR_FIELDS = [['deep', 'بنفش اصلی (متن و دکمه)'], ['accent', 'سبز اصلی'], ['green', 'سبز روشن'], ['lilac', 'یاسی روشن'], ['purpleSoft', 'بنفش ملایم'], ['ice', 'پس‌زمینه (سفید یخی)'], ['pastel', 'سبز پاستلی']];
   const TEXT_FIELDS = [['heroBadge', 'برچسب بالای عنوان'], ['heroTitle', 'عنوان اصلی (بخش اول)'], ['heroHighlight', 'عنوان اصلی (بخش برجسته)'], ['announcement', 'نوار اطلاعیه بالای سایت'], ['heroSubtitle', 'متن زیر عنوان', 1], ['aboutText', 'درباره ما (پایین سایت)', 1]];
   const CONTACT_FIELDS = [['phone', 'شماره تماس و پشتیبانی', 'ltr'], ['address', 'آدرس / توضیح خرید حضوری'], ['hours', 'ساعت کاری (اختیاری)'], ['instagram', 'آیدی اینستاگرام (اختیاری)', 'ltr'], ['telegram', 'آیدی تلگرام (اختیاری)', 'ltr'], ['siteUrl', 'آدرس سایت (برای سئو) مثل https://ventura.ir', 'ltr']];
-  const SECTIONS = [['offers', 'تخفیف‌های ویژه'], ['howto', 'نحوه خرید و ارسال'], ['request', 'درخواست محصول'], ['faq', 'سؤال‌های پرتکرار']];
+  const SECTIONS = [['offers', 'تخفیف‌های ویژه'], ['howto', 'نحوه خرید و ارسال'], ['about', 'درباره ما'], ['request', 'درخواست محصول'], ['faq', 'سؤال‌های پرتکرار']];
   function renderLook() {
     const t = D.settings.theme, s = D.settings;
     $('#themes').innerHTML = Object.keys(V.THEMES).map(n => { const c = V.THEMES[n]; return '<button type="button" class="theme-btn" data-theme="' + e(n) + '"><span class="sw">' + ['deep', 'purpleSoft', 'lilac', 'accent', 'green', 'pastel'].map(k => '<i style="background:' + c[k] + '"></i>').join('') + '</span>' + e(n) + '</button>'; }).join('');
